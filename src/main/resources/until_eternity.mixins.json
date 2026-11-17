@@ -14,6 +14,8 @@
     "ArrowItemInfinityMixin",
     "BowItemInfinityMixin",
     "FoodDataMixin",
+    "OcureamAttributeInstanceMixin",
+    "OcureamDamagePrecisionMixin",
     "ManaEruptionStackingMixin",
     "LivingEntityEffectAccess",
     "SoulGreatSwordItemMixin",

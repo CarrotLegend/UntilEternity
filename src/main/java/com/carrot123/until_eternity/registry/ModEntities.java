@@ -1,6 +1,7 @@
 package com.carrot123.until_eternity.registry;
 
 import com.carrot123.until_eternity.entity.StormPriestessEntity;
+import com.carrot123.until_eternity.entity.OcureamEntity;
 import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -24,6 +25,13 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build(until_eternity.MODID + ":storm_priestess"));
 
+    public static final RegistryObject<EntityType<OcureamEntity>> OCUREAM =
+            ENTITY_TYPES.register("ocuream", () -> EntityType.Builder
+                    .of(OcureamEntity::new, MobCategory.MONSTER)
+                    .sized(1.25F, 3.0F)
+                    .clientTrackingRange(10)
+                    .build(until_eternity.MODID + ":ocuream"));
+
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
     }
@@ -31,5 +39,6 @@ public class ModEntities {
     @SubscribeEvent
     public static void onCreateAttributes(EntityAttributeCreationEvent event) {
         event.put(STORM_PRIESTESS.get(), StormPriestessEntity.createAttributes().build());
+        event.put(OCUREAM.get(), OcureamEntity.createAttributes().build());
     }
 }

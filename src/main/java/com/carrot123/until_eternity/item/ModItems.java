@@ -2,6 +2,8 @@ package com.carrot123.until_eternity.item;
 
 import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
 import com.carrot123.until_eternity.block.ModBlocks;
+import com.carrot123.until_eternity.registry.ModEntities;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import com.carrot123.until_eternity.block.ImmortalAltarBlockItem;
 import com.carrot123.until_eternity.item.curio.DarkCageItem;
 import com.carrot123.until_eternity.item.curio.DyingFuryItem;
@@ -48,6 +50,8 @@ import java.util.List;
 @SuppressWarnings("null")
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, until_eternity.MODID);
+    public static final RegistryObject<Item> OCUREAM_SPAWN_EGG = ITEMS.register("ocuream_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.OCUREAM, 0x491725, 0xDEAB39, new Item.Properties()));
     public static final RegistryObject<Item> DRAGONBREATH_INGOT = ITEMS.register("dragonbreath_ingot", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BLOOD_COPPER_INGOT = ITEMS.register("blood_copper_ingot", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ELEMENTAL_CORE = ITEMS.register("elemental_core", () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));

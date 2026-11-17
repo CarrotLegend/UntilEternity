@@ -1,3 +1,4 @@
+
 package com.carrot123.until_eternity.item.curio;
 
 import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
@@ -14,7 +15,7 @@ import java.util.List;
 
 public enum CurioAttributeProfile {
     ELEMENTAL_GAUNTLET("elemental_gauntlet", List.of(
-            spec(() -> PuffishAttributesCompat.resolve(PuffishAttributesCompat.MELEE_DAMAGE),
+            spec(() -> Attributes.ATTACK_DAMAGE,
                     "melee_damage", 0.25D, AttributeModifier.Operation.MULTIPLY_TOTAL),
             spec(() -> Attributes.ATTACK_SPEED,
                     "attack_speed", 0.15D, AttributeModifier.Operation.MULTIPLY_TOTAL),
@@ -24,7 +25,7 @@ public enum CurioAttributeProfile {
                     "entity_reach", 0.1D, AttributeModifier.Operation.ADDITION)
     )),
     VOID_GRIP("void_grip", List.of(
-            spec(() -> PuffishAttributesCompat.resolve(PuffishAttributesCompat.MELEE_DAMAGE),
+            spec(() -> Attributes.ATTACK_DAMAGE,
                     "melee_damage", 0.45D, AttributeModifier.Operation.MULTIPLY_TOTAL),
             spec(() -> Attributes.ATTACK_SPEED,
                     "attack_speed", 0.25D, AttributeModifier.Operation.MULTIPLY_TOTAL),
@@ -34,13 +35,13 @@ public enum CurioAttributeProfile {
                     "entity_reach", 2.0D, AttributeModifier.Operation.ADDITION)
     )),
     REAPER_TOOTH_NECKLACE("reaper_tooth_necklace", List.of(
-            spec(() -> PuffishAttributesCompat.resolve(PuffishAttributesCompat.MELEE_DAMAGE),
+            spec(() -> Attributes.ATTACK_DAMAGE,
                     "melee_damage", 0.20D, AttributeModifier.Operation.MULTIPLY_TOTAL),
             spec(TerraCurioCompat::armorPass,
                     "armor_pass", 15.0D, AttributeModifier.Operation.ADDITION)
     )),
     SAND_SHARK_TOOTH_NECKLACE("sand_shark_tooth_necklace", List.of(
-            spec(() -> PuffishAttributesCompat.resolve(PuffishAttributesCompat.MELEE_DAMAGE),
+            spec(() -> Attributes.ATTACK_DAMAGE,
                     "melee_damage", 0.10D, AttributeModifier.Operation.MULTIPLY_TOTAL),
             spec(TerraCurioCompat::armorPass,
                     "armor_pass", 10.0D, AttributeModifier.Operation.ADDITION)
@@ -125,7 +126,7 @@ public enum CurioAttributeProfile {
         spec(() -> PuffishAttributesCompat.resolve(
                         PuffishAttributesCompat.PROTECTION_SHRED),
                 "protection_shred", 0.50D, AttributeModifier.Operation.MULTIPLY_BASE)
-));
+    ));
 
     private static final String MOD_ID = "until_eternity";
     private final ResourceLocation itemId;

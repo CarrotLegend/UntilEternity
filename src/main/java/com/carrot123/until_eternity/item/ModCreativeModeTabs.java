@@ -36,6 +36,7 @@ public class ModCreativeModeTabs {
                 output.accept(ModItems.IMMORTAL_ALTAR.get());
                 output.accept(ModItems.END_CRAFTING_TABLE.get());
                 output.accept(ModItems.STORM_ALTAR.get());
+                output.accept(ModItems.OCUREAM_SPAWN_EGG.get());
                 output.accept(ModItems.TRIAL_KEY.get());
                 output.accept(ModItems.TRIAL_MONUMENT.get());
                 output.accept(ModItems.DIVINE_CALCITE.get());
