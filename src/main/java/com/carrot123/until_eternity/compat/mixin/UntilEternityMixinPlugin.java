@@ -41,6 +41,8 @@ public final class UntilEternityMixinPlugin
 
     private static final String ALI_COMPAT =
             "com.carrot123.until_eternity.mixin.compat.ali.";
+    private static final String LEGENDARY_MONSTERS_COMPAT =
+            "com.carrot123.until_eternity.mixin.compat.legendarymonsters.";
 
     private static final String NIGHT_SCROLL_CLASS =
             "auviotre.enigmatic.addon.contents.items.NightScroll";
@@ -156,6 +158,9 @@ public final class UntilEternityMixinPlugin
             return isModLoaded(
                     "ali"
             );
+        }
+        if (mixinClassName.startsWith(LEGENDARY_MONSTERS_COMPAT)) {
+            return isModLoaded("legendary_monsters");
         }
 
         return true;
