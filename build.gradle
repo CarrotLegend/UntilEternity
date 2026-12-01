@@ -179,6 +179,10 @@ repositories {
 }
 
 configurations {
+    productionChoruslingLegacyAudit {
+        canBeConsumed = false
+        canBeResolved = true
+    }
     productionMixinAudit {
         canBeConsumed = false
         canBeResolved = true
@@ -259,6 +263,8 @@ dependencies {
     // Keep these artifacts raw: the production Mixin audit must inspect the
     // actual SRG names shipped by the locked third-party mods, not FG output.
     productionMixinAudit "curse.maven:goety-586095:7966952"
+    productionChoruslingLegacyAudit "curse.maven:legendary-monsters-944035:8247001"
+    productionMixinAudit "curse.maven:legendary-monsters-944035:8444425"
     productionMixinAudit "curse.maven:tarot-cards-670535:5989374"
     productionMixinAudit "curse.maven:enigmatic-legacy-336184:5600004"
     productionMixinAudit "curse.maven:eeeabs-mobs-921600:6095880"
@@ -395,6 +401,7 @@ tasks.register('verifyProductionKnifeArtifacts') {
         }
 
         def mixins = [
+                'compat/legendarymonsters/ChoruslingAttackGoalMixin',
                 'AbsoluteWeaponPlayerAttackMixin',
                 'compat/goety/EnderKeeperTrueChefsKnifeMixin',
                 'compat/goety/ApostleTrueChefsKnifeMixin',
@@ -439,6 +446,59 @@ tasks.register('verifyProductionKnifeArtifacts') {
                 'until_eternity.mixins.json'), java.nio.charset.StandardCharsets.UTF_8)
         String refmap = new String(readEntry(regularJar,
                 'until_eternity.refmap.json'), java.nio.charset.StandardCharsets.UTF_8)
+
+        String choruslingMixin = 'compat.legendarymonsters.ChoruslingAttackGoalMixin'
+        if (!config.contains(choruslingMixin)) {
+            throw new GradleException("Mixin config is missing ${choruslingMixin}")
+        }
+        def choruslingMappings = new groovy.json.JsonSlurper().parseText(refmap)
+                .data.searge["com.carrot123.until_eternity.mixin.${choruslingMixin}"]
+        [
+                'Lnet/minecraft/world/entity/LivingEntity;isBlocking()Z':
+                        'Lnet/minecraft/world/entity/LivingEntity;m_21254_()Z',
+                'Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z':
+                        'Lnet/minecraft/world/entity/LivingEntity;m_7292_(Lnet/minecraft/world/effect/MobEffectInstance;)Z'
+        ].each { development, production ->
+            if (choruslingMappings?.get(development) != production) {
+                throw new GradleException("Incorrect Chorusling refmap entry: ${development}")
+            }
+        }
+        ['8247001', '8444425'].each { version ->
+            File targetJar = (configurations.productionMixinAudit.files +
+                    configurations.productionChoruslingLegacyAudit.files).find {
+                it.name.contains("legendary-monsters-944035-${version}")
+            }
+            if (targetJar == null) {
+                throw new GradleException("Missing Chorusling audit dependency ${version}")
+            }
+            def targetNode = new org.objectweb.asm.tree.ClassNode()
+            new org.objectweb.asm.ClassReader(readEntry(targetJar,
+                    'net/miauczel/legendary_monsters/entity/ai/ChoruslingAttackGoal.class')).accept(targetNode, 0)
+            def attack = targetNode.methods.find {
+                it.name == 'performAttack' && it.desc == '(Lnet/minecraft/world/entity/LivingEntity;)V'
+            }
+            if (attack == null) {
+                throw new GradleException("Missing Chorusling performAttack in ${targetJar.name}")
+            }
+            def calls = attack.instructions.toArray().findAll {
+                it instanceof org.objectweb.asm.tree.MethodInsnNode
+            }
+            ['m_21254_': '()Z',
+             'm_7292_': '(Lnet/minecraft/world/effect/MobEffectInstance;)Z'].each { name, descriptor ->
+                if (calls.count {
+                    it.owner == 'net/minecraft/world/entity/LivingEntity' &&
+                            it.name == name && it.desc == descriptor
+                } != 1) {
+                    throw new GradleException("Unexpected Chorusling infection call ${name} in ${targetJar.name}")
+                }
+            }
+            if (calls.count {
+                it.owner == 'net/minecraft/world/entity/player/Player' &&
+                        it.name == 'm_21254_' && it.desc == '()Z'
+            } != 2) {
+                throw new GradleException("Unexpected Chorusling shield calls in ${targetJar.name}")
+            }
+        }
 
         def enigmaticMixins = [
                 'compat/enigmaticlegacy/CursedScrollConfigMixin',
