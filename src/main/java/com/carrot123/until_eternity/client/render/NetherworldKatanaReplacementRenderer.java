@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.client.render;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.client.model.NetherworldKatanaReplacementModel;
-import com.carrot123.until_eternity.until_eternity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -19,8 +19,8 @@ import org.joml.Quaternionf;
 public final class NetherworldKatanaReplacementRenderer
         extends BlockEntityWithoutLevelRenderer {
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation(
-            until_eternity.MODID,
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            UntilEternity.MODID,
             "textures/entity/netherworld_katana_remaster.png"
     );
 

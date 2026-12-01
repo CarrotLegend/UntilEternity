@@ -1,10 +1,10 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.BloodBottleHelper;
 import com.carrot123.until_eternity.item.ModItems;
 import com.carrot123.until_eternity.registry.ModPotions;
 import com.carrot123.until_eternity.registry.ModTags;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BloodSplashDaggerEvents {
     private static final Map<UUID, PendingAttack> PENDING_ATTACKS = new HashMap<>();

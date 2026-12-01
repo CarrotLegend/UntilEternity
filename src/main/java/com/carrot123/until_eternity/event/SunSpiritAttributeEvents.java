@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.event;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,13 +11,13 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.MOD
 )
 public final class SunSpiritAttributeEvents {
 
     private static final ResourceLocation SUN_SPIRIT_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "aether",
                     "sun_spirit"
             );

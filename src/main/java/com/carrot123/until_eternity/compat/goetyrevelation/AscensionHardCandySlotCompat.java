@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.goetyrevelation;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,13 +19,13 @@ import java.util.Map;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class AscensionHardCandySlotCompat {
 
     private static final ResourceLocation ASCENSION_HARD_CANDY =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "goety_revelation",
                     "ascension_hard_candy"
             );
@@ -120,6 +120,7 @@ public final class AscensionHardCandySlotCompat {
         );
     }
 
+    @SuppressWarnings("removal")
     private static void transferAddedSlotToCharm(
             ICuriosItemHandler handler,
             Map<String, Integer> before

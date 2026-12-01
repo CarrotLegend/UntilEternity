@@ -655,7 +655,10 @@
 								"down": {"uv": [216, 25], "uv_size": [-4, -4]}
 							}
 						}
-					]
+					],
+					"locators": {
+						"locator4": [-7, 0, 0]
+					}
 				},
 				{
 					"name": "haert2",

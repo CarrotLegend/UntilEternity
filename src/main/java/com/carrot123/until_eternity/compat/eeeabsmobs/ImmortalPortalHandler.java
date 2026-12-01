@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.eeeabsmobs;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.worldgen.ImmortalDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -19,7 +19,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID,
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ImmortalPortalHandler {
     private static final Map<UUID, PortalContact> CONTACTS =

@@ -22,7 +22,7 @@ import java.util.UUID;
 
 public final class CursedScrollAttackSpeedEvents {
     public static final ResourceLocation CURSED_SCROLL =
-            new ResourceLocation("enigmaticlegacy", "cursed_scroll");
+            ResourceLocation.fromNamespaceAndPath("enigmaticlegacy", "cursed_scroll");
     public static final UUID ATTACK_SPEED_UUID =
             UUID.fromString("ca0a91d8-bde2-4bbc-bc47-e89ef63bb429");
 

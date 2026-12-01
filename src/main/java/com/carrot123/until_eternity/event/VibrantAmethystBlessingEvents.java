@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.ModItems;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
@@ -12,11 +12,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID)
 public final class VibrantAmethystBlessingEvents {
 
     private static final ResourceLocation AMETHYST_BLESSING_ID =
-            new ResourceLocation("cataclysm", "blessing_of_amethyst");
+            ResourceLocation.fromNamespaceAndPath("cataclysm", "blessing_of_amethyst");
 
     private static final int CHECK_INTERVAL_TICKS = 40;
     private static final int EFFECT_DURATION_TICKS = 200;

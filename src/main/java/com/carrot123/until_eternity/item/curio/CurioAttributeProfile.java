@@ -6,10 +6,10 @@ import com.carrot123.until_eternity.compat.PuffishAttributesCompat;
 import com.carrot123.until_eternity.compat.TerraCurioCompat;
 import com.carrot123.until_eternity.registry.ModAttributes;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
@@ -133,7 +133,7 @@ public enum CurioAttributeProfile {
     private final List<CurioAttributeSpec> modifierSpecs;
 
     CurioAttributeProfile(String itemPath, List<CurioAttributeSpec> modifierSpecs) {
-        this.itemId = new ResourceLocation(MOD_ID, itemPath);
+        this.itemId = ResourceLocation.fromNamespaceAndPath(MOD_ID, itemPath);
         this.modifierSpecs = List.copyOf(modifierSpecs);
     }
 

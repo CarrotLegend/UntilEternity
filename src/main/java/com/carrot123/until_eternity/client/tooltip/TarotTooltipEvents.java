@@ -1,13 +1,7 @@
 package com.carrot123.until_eternity.client.tooltip;
 
-import com.carrot123.until_eternity.tarot.TarotCardHelper;
-import com.carrot123.until_eternity.tarot.TarotCardRequirement;
-import com.carrot123.until_eternity.tarot.TarotDeckScanner;
-import com.carrot123.until_eternity.tarot.TarotOrientation;
-import com.carrot123.until_eternity.tarot.TarotSetDefinition;
-import com.carrot123.until_eternity.tarot.TarotSetMatcher;
-import com.carrot123.until_eternity.tarot.TarotSetRegistry;
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
+import com.carrot123.until_eternity.tarot.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT
 )

@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.legendarymonsters.SoulGreatSwordCompat;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, value = Dist.CLIENT)
 public final class SoulGreatSwordTooltipEvents {
     private static final Set<String> UPSTREAM_ABILITY_LINES = Set.of(
             "item.legendary_monsters.soul_great_sword1",

@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 
 public final class IronSpellbookTags {
     public static final TagKey<Item> STAFFS = ItemTags.create(
-            new ResourceLocation("irons_spellbooks", "staff"));
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "staff"));
 
     private IronSpellbookTags() {
     }

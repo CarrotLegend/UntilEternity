@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.entity.StormPriestessEntity;
 import com.carrot123.until_eternity.registry.ModEntities;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -25,12 +25,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class StormPriestessSummonEvents {
     private static final ResourceLocation GODDESS_STATUE_ID =
-            new ResourceLocation("cataclysm", "goddess_statue");
+            ResourceLocation.fromNamespaceAndPath("cataclysm", "goddess_statue");
     private static final ResourceLocation LACRIMA_ID =
-            new ResourceLocation("cataclysm", "lacrima");
+            ResourceLocation.fromNamespaceAndPath("cataclysm", "lacrima");
 
     @SubscribeEvent
     public static void onRightClickStatue(PlayerInteractEvent.RightClickBlock event) {

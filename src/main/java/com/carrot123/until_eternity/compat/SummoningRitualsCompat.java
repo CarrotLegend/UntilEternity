@@ -1,9 +1,5 @@
 package com.carrot123.until_eternity.compat;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -16,19 +12,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 @SuppressWarnings("null")
 public final class SummoningRitualsCompat {
 
     private static final String MOD_ID = "summoningrituals";
 
     private static final ResourceLocation ALTAR_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     MOD_ID,
                     "altar"
             );
 
     private static final ResourceLocation INDESTRUCTIBLE_ALTAR_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     MOD_ID,
                     "indestructible_altar"
             );

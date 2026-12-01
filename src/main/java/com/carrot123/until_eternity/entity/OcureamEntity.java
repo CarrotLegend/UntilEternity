@@ -1,33 +1,34 @@
 package com.carrot123.until_eternity.entity;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
@@ -39,10 +40,45 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.*;
+
 public class OcureamEntity extends Monster implements GeoEntity {
+    /** Invisible style marker so the client can recognise this boss's bar and draw the custom texture. */
+    public static final String BOSS_BAR_MARKER = "until_eternity:ocuream";
+    /** Debug switch: stand still and loop attack5 forever. */
+    public static final boolean ALWAYS_PLAY_ATTACK5 = false;
+    private static final RawAnimation ATTACK5_LOOP_ANIMATION = RawAnimation.begin().thenLoop("attack5");
     private static final String ATTACK_CONTROLLER = "attack";
-    private static final int HURT_COOLDOWN = 1800;
+    private static final String DEATH_ANIMATION = "death";
+    private static final int HURT_COOLDOWN = 30;
+    /** Each phase is a separate 10,000,000 HP pool. */
+    private static final double PHASE_HEALTH = 10_000_000.0D;
+    /** Phase two opens with 15 seconds of invulnerability. */
+    private static final int PHASE_TWO_SHIELD_TICKS = 15 * 20;
+    /** Length of the expanding flame ring on the phase one -> two transition. */
+    private static final int PHASE_TRANSITION_TICKS = 30;
+    /** Only the first 5.6 s of the 10 s death clip are visible; the model is gone after that. */
+    private static final int DEATH_TICKS = 112;
+
     private static final double ROUND_RADIUS = 2.25D;
+    private static final double SKYFALL_RADIUS = 4.0D;
+
+    // Impact ticks taken from the attack animations.
+    private static final int SLASH_HIT_TICK = 12;
+    private static final double SLASH_HIT_RADIUS = 0.75D;
+    private static final int SPIN_FIRST_HIT_TICK = 10;
+    private static final int SPIN_LAST_HIT_TICK = 19;
+    private static final int JUMP_SLASH_FIRST_HIT_TICK = 23;
+    private static final int JUMP_SLASH_LAST_HIT_TICK = 25;
+    private static final int SLAM_FIRST_HIT_TICK = 15;
+    private static final int SLAM_LAST_HIT_TICK = 16;
+    private static final int DASH_HIT_TICK = 12;
+    private static final double DASH_HIT_RADIUS = 0.9D;
+    private static final int GREAT_SPIN_FIRST_HIT_TICK = 12;
+    private static final int GREAT_SPIN_LAST_HIT_TICK = 25;
+    private static final int SKYFALL_FIRST_HIT_TICK = 25;
+    private static final int SKYFALL_LAST_HIT_TICK = 27;
+
     private static final AttributeModifier FIRST_PHASE_SPECIAL_DAMAGE = new AttributeModifier(
             UUID.fromString("e74d5615-116e-4e63-bf37-e622b9aac6b8"), "Ocuream special attack",
             6.0D, AttributeModifier.Operation.ADDITION);
@@ -54,45 +90,73 @@ public class OcureamEntity extends Monster implements GeoEntity {
             SynchedEntityData.defineId(OcureamEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> SECOND_PHASE =
             SynchedEntityData.defineId(OcureamEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHIELDED =
+            SynchedEntityData.defineId(OcureamEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DASHING =
+            SynchedEntityData.defineId(OcureamEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DYING =
+            SynchedEntityData.defineId(OcureamEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /**
+     * Animation mapping:
+     * attack  = descending slash, attack1 = spin, attack2 = jump slash, attack3 = ground slam,
+     * attack4 = dash, attack5 = great spin, attack6 = sky-fall halberd.
+     */
     private enum Attack {
-        THRUST("attack", 30),
-        SWEEP("attack1", 28),
-        DESCENDING_STRIKE("attack2", 37),
-        ROUND_STRIKE("attack3", 34),
-        COMBINATION("attack4", 42);
+        SLASH("attack", 30, false),
+        SPIN("attack1", 28, false),
+        JUMP_SLASH("attack2", 37, false),
+        GROUND_SLAM("attack3", 34, true),
+        DASH("attack4", 42, true),
+        GREAT_SPIN("attack5", 66, true),
+        SKYFALL("attack6", 52, true);
 
         private final String animation;
         private final int duration;
+        private final boolean skill;
 
-        Attack(String animation, int duration) {
+        Attack(String animation, int duration, boolean skill) {
             this.animation = animation;
             this.duration = duration;
+            this.skill = skill;
         }
 
         private OcureamSpearTrajectory trajectory() {
             return OcureamSpearTrajectory.get(animation);
         }
+
+        private boolean isSkill() {
+            return skill;
+        }
     }
 
-    private static final Attack[] ATTACK_SEQUENCE = {
-            Attack.THRUST, Attack.SWEEP, Attack.THRUST, Attack.SWEEP, Attack.COMBINATION
+    private static final Attack[] PHASE_ONE_SKILLS = {
+            Attack.DASH, Attack.GROUND_SLAM, Attack.GREAT_SPIN
     };
-    private static final Attack[] SECOND_PHASE_NORMAL_ATTACKS = {
-            Attack.THRUST, Attack.SWEEP, Attack.DESCENDING_STRIKE
+    private static final Attack[] PHASE_TWO_SKILLS = {
+            Attack.GROUND_SLAM, Attack.GREAT_SPIN, Attack.SKYFALL
     };
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> struckTargets = new HashSet<>();
+    /** Upcoming attacks; the first two of each cycle are the basic loop, then the random skill(s). */
+    private final Deque<Attack> plannedAttacks = new ArrayDeque<>();
     private Attack attack;
-    private Attack pendingAttack;
-    private Vec3 lastAttackOrigin;
     private float attackYaw;
-    private int nextAttack;
+    private int cycleStep;
     private int attackTick;
     private int recoveryTicks;
     private long hurtCooldownUntil;
     private double healthRemainder;
+    private int phaseTwoShieldTicks;
+    private int phaseTransitionTicks;
+    private boolean dying;
+    private boolean deathFinished;
+    private int deathTicks;
+    private DamageSource deathSource;
+    private boolean loopingAttack5;
+    private final ServerBossEvent bossBar = new ServerBossEvent(
+            bossBarName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 
     public OcureamEntity(EntityType<? extends OcureamEntity> type, Level level) {
         super(type, level);
@@ -105,7 +169,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, OcureamHealthLimit.MINIMUM_CAP)
+                .add(Attributes.MAX_HEALTH, PHASE_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, 0.27D)
                 .add(Attributes.ATTACK_DAMAGE, 15.0D)
                 .add(Attributes.ARMOR, 8.0D)
@@ -128,6 +192,9 @@ public class OcureamEntity extends Monster implements GeoEntity {
         entityData.define(ATTACKING, false);
         entityData.define(ATTACK_YAW, 0.0F);
         entityData.define(SECOND_PHASE, false);
+        entityData.define(SHIELDED, false);
+        entityData.define(DASHING, false);
+        entityData.define(DYING, false);
     }
 
     public boolean isAttackAnimating() {
@@ -138,9 +205,86 @@ public class OcureamEntity extends Monster implements GeoEntity {
         return entityData.get(SECOND_PHASE);
     }
 
+    public boolean isShielded() {
+        return entityData.get(SHIELDED);
+    }
+
+    public boolean isDashing() {
+        return entityData.get(DASHING);
+    }
+
+    public boolean isDying() {
+        return entityData.get(DYING);
+    }
+
+    public static boolean isOcureamBossBar(Component name) {
+        return BOSS_BAR_MARKER.equals(name.getStyle().getInsertion())
+                || name.getString().equals(Component.translatable("entity.until_eternity.ocuream").getString());
+    }
+
+    private Component bossBarName() {
+        return getDisplayName().copy().withStyle(Style.EMPTY.withInsertion(BOSS_BAR_MARKER));
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (!dying) {
+            bossBar.addPlayer(player);
+        }
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossBar.removePlayer(player);
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        bossBar.removeAllPlayers();
+        super.remove(reason);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide) {
+            if (phaseTransitionTicks > 0) {
+                spawnPhaseRing();
+                phaseTransitionTicks--;
+            }
+            if (phaseTwoShieldTicks > 0) {
+                phaseTwoShieldTicks--;
+            }
+            if (dying && !deathFinished) {
+                deathTicks++;
+                if (deathTicks >= DEATH_TICKS) {
+                    finishDeath();
+                }
+            }
+            if (!dying) {
+                if (ALWAYS_PLAY_ATTACK5) {
+                    if (!loopingAttack5) {
+                        loopingAttack5 = true;
+                        if (attack != null) {
+                            clearAttack();
+                        }
+                        entityData.set(ATTACK_YAW, getYRot());
+                        entityData.set(ATTACKING, true);
+                    }
+                    getNavigation().stop();
+                } else if (loopingAttack5) {
+                    loopingAttack5 = false;
+                    entityData.set(ATTACKING, false);
+                }
+                bossBar.setName(bossBarName());
+                bossBar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
+            }
+            entityData.set(SHIELDED, isShieldedNow());
+            entityData.set(DASHING, !dying && attack == Attack.DASH);
+            entityData.set(DYING, dying);
+        }
         if (isAlive() && isAttackAnimating()) {
             float yaw = entityData.get(ATTACK_YAW);
             setYBodyRot(yaw);
@@ -148,11 +292,23 @@ public class OcureamEntity extends Monster implements GeoEntity {
         }
     }
 
+    /** 金身: invulnerable while a skill is being released, during the phase two opening, or dying. */
+    private boolean isShieldedNow() {
+        return !dying && (phaseTwoShieldTicks > 0 || attack != null && attack.isSkill());
+    }
+
+    private boolean isInvulnerableNow() {
+        return dying || isShieldedNow();
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("OcureamNextAttack", nextAttack);
         tag.putBoolean("OcureamSecondPhase", isSecondPhase());
+        tag.putInt("OcureamCycleStep", cycleStep);
+        tag.putInt("OcureamPhaseTwoShieldTicks", phaseTwoShieldTicks);
+        tag.putBoolean("OcureamDying", dying);
+        tag.putInt("OcureamDeathTicks", deathTicks);
         tag.putDouble("OcureamHealthRemainder", healthRemainder);
     }
 
@@ -160,17 +316,28 @@ public class OcureamEntity extends Monster implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(SECOND_PHASE, tag.getBoolean("OcureamSecondPhase"));
-        nextAttack = Math.floorMod(tag.getInt("OcureamNextAttack"),
-                isSecondPhase() ? SECOND_PHASE_NORMAL_ATTACKS.length + 1 : ATTACK_SEQUENCE.length);
+        cycleStep = Math.floorMod(tag.getInt("OcureamCycleStep"), 2);
+        phaseTwoShieldTicks = Math.max(0, tag.getInt("OcureamPhaseTwoShieldTicks"));
+        plannedAttacks.clear();
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
-        if (!tag.contains("OcureamNextAttack") && health.getBaseValue() == 40.0D) {
+        if (!tag.contains("OcureamCycleStep") && health.getBaseValue() == 40.0D) {
             float fraction = tag.contains("Health", Tag.TAG_ANY_NUMERIC)
                     ? Math.max(0.0F, Math.min(1.0F, tag.getFloat("Health") / 40.0F)) : 1.0F;
-            health.setBaseValue(OcureamHealthLimit.MINIMUM_CAP);
+            health.setBaseValue(PHASE_HEALTH);
             setHealth(getMaxHealth() * fraction);
         }
         if (isSecondPhase()) {
             applySecondPhaseAttributes();
+        }
+        dying = tag.getBoolean("OcureamDying");
+        deathTicks = Math.max(0, tag.getInt("OcureamDeathTicks"));
+        deathFinished = false;
+        if (dying) {
+            entityData.set(DYING, true);
+            entityData.set(SHIELDED, false);
+            setHealth(1.0F);
+            setNoAi(true);
+            triggerAnim(ATTACK_CONTROLLER, DEATH_ANIMATION);
         }
         double savedRemainder = tag.getDouble("OcureamHealthRemainder");
         if (getHealth() > 0 && Double.isFinite(savedRemainder)
@@ -183,6 +350,9 @@ public class OcureamEntity extends Monster implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || source.is(DamageTypes.GENERIC_KILL)) {
             return super.hurt(source, amount);
+        }
+        if (isInvulnerableNow()) {
+            return false;
         }
         if (!Float.isFinite(amount) || amount <= 0.0F || level().getGameTime() < hurtCooldownUntil) {
             return false;
@@ -197,8 +367,13 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     @Override
     protected void actuallyHurt(DamageSource source, float amount) {
-        super.actuallyHurt(source, !level().isClientSide && !source.is(DamageTypes.GENERIC_KILL)
-                ? amount * 0.1F : amount);
+        if (!level().isClientSide && !source.is(DamageTypes.GENERIC_KILL)) {
+            if (isInvulnerableNow()) {
+                return;
+            }
+            amount *= isSecondPhase() ? 0.1F : 0.25F;
+        }
+        super.actuallyHurt(source, amount);
     }
 
     @Override
@@ -214,29 +389,99 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 || !Float.isFinite(damage) || damage <= 0.0F) {
             return false;
         }
+        if (isInvulnerableNow()) {
+            return true;
+        }
         double remaining = (double) getHealth() + healthRemainder - damage;
         hurtCooldownUntil = level().getGameTime() + HURT_COOLDOWN;
-        if (remaining <= 0.0D && !isSecondPhase()) {
-            enterSecondPhase();
-        } else {
-            float displayed = (float) Math.max(0.0D, remaining);
-            super.setHealth(displayed);
-            healthRemainder = displayed > 0.0F ? remaining - displayed : 0.0D;
+        if (remaining <= 0.0D) {
+            if (!isSecondPhase()) {
+                enterSecondPhase();
+            } else {
+                startDeath(source);
+            }
+            return true;
         }
+        float displayed = (float) Math.max(0.0D, remaining);
+        super.setHealth(displayed);
+        healthRemainder = displayed > 0.0F ? remaining - displayed : 0.0D;
         return true;
     }
 
     private void enterSecondPhase() {
+        if (isSecondPhase()) {
+            return;
+        }
         entityData.set(SECOND_PHASE, true);
         applySecondPhaseAttributes();
+        healthRemainder = 0.0D;
         setHealth(getMaxHealth());
-        if (attack != null) {
-            stopTriggeredAnimation(ATTACK_CONTROLLER, attack.animation);
-        }
+        phaseTwoShieldTicks = PHASE_TWO_SHIELD_TICKS;
+        phaseTransitionTicks = PHASE_TRANSITION_TICKS;
         clearAttack();
-        pendingAttack = null;
-        nextAttack = 0;
+        plannedAttacks.clear();
+        cycleStep = 0;
         getNavigation().stop();
+        entityData.set(SHIELDED, true);
+    }
+
+    private void startDeath(DamageSource source) {
+        if (dying) {
+            return;
+        }
+        dying = true;
+        deathTicks = 0;
+        deathFinished = false;
+        deathSource = source;
+        phaseTwoShieldTicks = 0;
+        phaseTransitionTicks = 0;
+        bossBar.removeAllPlayers();
+        clearAttack();
+        plannedAttacks.clear();
+        cycleStep = 0;
+        recoveryTicks = 0;
+        setTarget(null);
+        setNoAi(true);
+        getNavigation().stop();
+        healthRemainder = 0.0D;
+        super.setHealth(1.0F);
+        entityData.set(DYING, true);
+        entityData.set(SHIELDED, false);
+        entityData.set(DASHING, false);
+        triggerAnim(ATTACK_CONTROLLER, DEATH_ANIMATION);
+    }
+
+    private void finishDeath() {
+        deathFinished = true;
+        DamageSource source = deathSource != null ? deathSource : damageSources().genericKill();
+        // isDeadOrDying() only looks at health, and tickDeath() (which removes the entity after
+        // 20 ticks) is only called while it is true. super.die() alone leaves health at 1, so the
+        // corpse would stay around forever once the death clip ended.
+        setHealth(0.0F);
+        super.die(source);
+    }
+
+    private void spawnPhaseRing() {
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        int elapsed = PHASE_TRANSITION_TICKS - phaseTransitionTicks;
+        double radius = 0.6D + elapsed * 0.12D;
+        for (int i = 0; i < 32; i++) {
+            double angle = i * (Math.PI * 2.0D / 32.0D);
+            double x = getX() + Math.cos(angle) * radius;
+            double z = getZ() + Math.sin(angle) * radius;
+            server.sendParticles(ParticleTypes.FLAME, x, getY() + 0.25D, z, 1, 0.0D, 0.06D, 0.0D, 0.015D);
+            if ((i & 1) == 0) {
+                server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, getY() + 0.5D, z, 1, 0.0D, 0.08D, 0.0D, 0.01D);
+            }
+        }
+        if (elapsed == 0) {
+            server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + 1.0D, getZ(),
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.0D, getZ(),
+                    16, 1.0D, 0.5D, 1.0D, 0.03D);
+        }
     }
 
     private void applySecondPhaseAttributes() {
@@ -250,6 +495,14 @@ public class OcureamEntity extends Monster implements GeoEntity {
         if (recoveryTicks > 0) {
             recoveryTicks--;
         }
+        if (dying) {
+            getNavigation().stop();
+            return;
+        }
+        if (ALWAYS_PLAY_ATTACK5) {
+            getNavigation().stop();
+            return;
+        }
         if (attack == null) {
             return;
         }
@@ -259,23 +512,11 @@ public class OcureamEntity extends Monster implements GeoEntity {
         setYBodyRot(attackYaw);
         attackTick++;
         if (isAlive()) {
-            Attack current = attack;
-            Iterable<LivingEntity> hits = current == Attack.ROUND_STRIKE
-                    ? findRoundHits()
-                    : current.trajectory().findHits(this, attackTick, lastAttackOrigin, attackYaw, struckTargets);
-            for (LivingEntity target : hits) {
-                if (attack != current || !isAlive()) {
-                    return;
-                }
-                if (target.isAlive() && struckTargets.add(target.getUUID())) {
-                    strike(target);
-                }
-            }
-            if (attack != current) {
+            strikeCurrentAttack();
+            if (attack == null || !isAlive()) {
                 return;
             }
         }
-        lastAttackOrigin = position();
         if (attackTick >= attack.duration) {
             clearAttack();
         }
@@ -284,33 +525,117 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private void clearAttack() {
         attack = null;
         attackTick = 0;
-        lastAttackOrigin = null;
         struckTargets.clear();
         recoveryTicks = 10;
         entityData.set(ATTACKING, false);
+        entityData.set(DASHING, false);
+        entityData.set(SHIELDED, isShieldedNow());
     }
 
-    private Iterable<LivingEntity> findRoundHits() {
-        if (attackTick < 15 || attackTick > 16) {
-            return java.util.List.of();
-        }
-        AABB bounds = new AABB(getX() - ROUND_RADIUS, getY() - 0.5D, getZ() - ROUND_RADIUS,
-                getX() + ROUND_RADIUS, getY() + 2.25D, getZ() + ROUND_RADIUS);
-        return level().getEntitiesOfClass(LivingEntity.class, bounds, target -> {
-            if (target == this || !target.isAlive() || !canAttack(target) || isAlliedTo(target)
-                    || struckTargets.contains(target.getUUID())
-                    || target instanceof Player player && (player.isCreative() || player.isSpectator())) {
-                return false;
+    /**
+     * The attack animations are performed in model space: the boss's body keeps standing where it
+     * is while the model lunges, spins or leaps. The baked spear trajectory only describes the
+     * spear itself, so the impact area of each move is rebuilt here from what its animation does.
+     */
+    private void strikeCurrentAttack() {
+        switch (attack) {
+            case SLASH -> {
+                if (attackTick == SLASH_HIT_TICK) {
+                    strikeAlongLine(attack.trajectory().reach(), SLASH_HIT_RADIUS);
+                }
             }
-            AABB box = target.getBoundingBox();
-            double dx = getX() - Mth.clamp(getX(), box.minX, box.maxX);
-            double dz = getZ() - Mth.clamp(getZ(), box.minZ, box.maxZ);
-            return dx * dx + dz * dz <= ROUND_RADIUS * ROUND_RADIUS && getSensing().hasLineOfSight(target);
-        });
+            case SPIN -> {
+                if (attackTick >= SPIN_FIRST_HIT_TICK && attackTick <= SPIN_LAST_HIT_TICK) {
+                    strikeAround(attack.trajectory().reach());
+                }
+            }
+            case JUMP_SLASH -> {
+                if (attackTick >= JUMP_SLASH_FIRST_HIT_TICK && attackTick <= JUMP_SLASH_LAST_HIT_TICK) {
+                    strikeAround(attack.trajectory().reach());
+                }
+            }
+            case GROUND_SLAM -> {
+                if (attackTick >= SLAM_FIRST_HIT_TICK && attackTick <= SLAM_LAST_HIT_TICK) {
+                    strikeAround(ROUND_RADIUS);
+                }
+            }
+            case DASH -> {
+                if (attackTick == DASH_HIT_TICK) {
+                    strikeAlongLine(attack.trajectory().reach(), DASH_HIT_RADIUS);
+                }
+            }
+            case GREAT_SPIN -> {
+                if (attackTick >= GREAT_SPIN_FIRST_HIT_TICK && attackTick <= GREAT_SPIN_LAST_HIT_TICK) {
+                    // 近身：长枪本身扫过 boss 周围（jih 平面从 ~4 格外开始，内圈靠这里补）
+                    strikeAround(attack.trajectory().reach());
+                    // 外圈：locator4 上 jih 粒子的 20x20 平面扫掠（见 OcureamJihSweep）
+                    for (LivingEntity hit : OcureamJihSweep.get("attack5").findHits(this, attackTick, attackYaw, struckTargets)) {
+                        if (attack == null || !isAlive()) {
+                            return;
+                        }
+                        if (struckTargets.add(hit.getUUID())) {
+                            strike(hit);
+                        }
+                    }
+                }
+            }
+            case SKYFALL -> {
+                if (attackTick >= SKYFALL_FIRST_HIT_TICK && attackTick <= SKYFALL_LAST_HIT_TICK) {
+                    strikeAround(SKYFALL_RADIUS);
+                }
+            }
+        }
+    }
+
+    /** Hits everything along the forward line the boss lunges down (SLASH / DASH). */
+    private void strikeAlongLine(double length, double radius) {
+        Vec3 direction = Vec3.directionFromRotation(0.0F, attackYaw);
+        Vec3 start = position().add(0.0D, getBbHeight() * 0.5D, 0.0D);
+        Vec3 end = start.add(direction.scale(length));
+        AABB search = new AABB(start, end).inflate(radius + 1.0D);
+        for (LivingEntity hit : level().getEntitiesOfClass(LivingEntity.class, search, this::canHit)) {
+            if (attack == null || !isAlive()) {
+                return;
+            }
+            AABB box = hit.getBoundingBox().inflate(radius);
+            if ((box.contains(start) || box.clip(start, end).isPresent())
+                    && struckTargets.add(hit.getUUID())) {
+                strike(hit);
+            }
+        }
+    }
+
+    /** Hits everything around the boss (SPIN / JUMP_SLASH / GROUND_SLAM / GREAT_SPIN). */
+    private void strikeAround(double radius) {
+        strikeAround(position(), radius);
+    }
+
+    /** Hits everything around a fixed point. */
+    private void strikeAround(Vec3 center, double radius) {
+        AABB search = new AABB(center.x - radius, getY() - 1.0D, center.z - radius,
+                center.x + radius, getY() + getBbHeight(), center.z + radius);
+        for (LivingEntity hit : level().getEntitiesOfClass(LivingEntity.class, search, this::canHit)) {
+            if (attack == null || !isAlive()) {
+                return;
+            }
+            AABB box = hit.getBoundingBox();
+            double dx = center.x - Mth.clamp(center.x, box.minX, box.maxX);
+            double dz = center.z - Mth.clamp(center.z, box.minZ, box.maxZ);
+            if (dx * dx + dz * dz <= radius * radius && struckTargets.add(hit.getUUID())) {
+                strike(hit);
+            }
+        }
+    }
+
+    private boolean canHit(LivingEntity target) {
+        return target != this && target.isAlive() && canAttack(target) && !isAlliedTo(target)
+                && !struckTargets.contains(target.getUUID())
+                && !(target instanceof Player player && (player.isCreative() || player.isSpectator()))
+                && getSensing().hasLineOfSight(target);
     }
 
     private void strike(LivingEntity target) {
-        if (attack != Attack.COMBINATION) {
+        if (attack != Attack.DASH) {
             doHurtTarget(target);
             return;
         }
@@ -325,23 +650,56 @@ public class OcureamEntity extends Monster implements GeoEntity {
     }
 
     private double attackReachSqr(LivingEntity target) {
-        Attack next = nextAttack();
-        double reach = (next == Attack.ROUND_STRIKE ? ROUND_RADIUS : next.trajectory().reach())
-                + target.getBbWidth() * 0.5D;
+        Attack next = peekNextAttack();
+        double reach = switch (next) {
+            case GROUND_SLAM -> ROUND_RADIUS;
+            case SKYFALL -> SKYFALL_RADIUS;
+            default -> next.trajectory().reach();
+        };
+        reach += target.getBbWidth() * 0.5D;
         return reach * reach;
     }
 
-    private Attack nextAttack() {
+    /** Fills the next basic attacks and, after a full cycle, the random skill(s). */
+    private void fillNextAttacks() {
         if (!isSecondPhase()) {
-            return ATTACK_SEQUENCE[nextAttack];
+            if (cycleStep == 0) {
+                plannedAttacks.add(Attack.SLASH);
+                cycleStep = 1;
+            } else {
+                plannedAttacks.add(Attack.SPIN);
+                cycleStep = 0;
+                plannedAttacks.add(PHASE_ONE_SKILLS[random.nextInt(PHASE_ONE_SKILLS.length)]);
+            }
+        } else {
+            if (cycleStep == 0) {
+                plannedAttacks.add(Attack.SPIN);
+                cycleStep = 1;
+            } else {
+                plannedAttacks.add(Attack.JUMP_SLASH);
+                cycleStep = 0;
+                Attack first = PHASE_TWO_SKILLS[random.nextInt(PHASE_TWO_SKILLS.length)];
+                Attack second;
+                do {
+                    second = PHASE_TWO_SKILLS[random.nextInt(PHASE_TWO_SKILLS.length)];
+                } while (second == first);
+                plannedAttacks.add(first);
+                plannedAttacks.add(second);
+            }
         }
-        if (nextAttack < SECOND_PHASE_NORMAL_ATTACKS.length) {
-            return SECOND_PHASE_NORMAL_ATTACKS[nextAttack];
+    }
+
+    private Attack peekNextAttack() {
+        if (plannedAttacks.isEmpty()) {
+            fillNextAttacks();
         }
-        if (pendingAttack == null) {
-            pendingAttack = random.nextBoolean() ? Attack.ROUND_STRIKE : Attack.COMBINATION;
-        }
-        return pendingAttack;
+        return plannedAttacks.peekFirst();
+    }
+
+    private Attack pollNextAttack() {
+        Attack next = peekNextAttack();
+        plannedAttacks.pollFirst();
+        return next;
     }
 
     private final class OcureamMeleeGoal extends MeleeAttackGoal {
@@ -351,6 +709,10 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
         @Override
         public void tick() {
+            if (dying || ALWAYS_PLAY_ATTACK5) {
+                getNavigation().stop();
+                return;
+            }
             if (attack != null) {
                 getNavigation().stop();
                 return;
@@ -370,33 +732,45 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
         @Override
         protected void checkAndPerformAttack(LivingEntity target, double distanceSqr) {
-            if (attack != null || recoveryTicks > 0 || distanceSqr > attackReachSqr(target)
+            if (dying || ALWAYS_PLAY_ATTACK5 || attack != null || recoveryTicks > 0
+                    || distanceSqr > attackReachSqr(target)
                     || !target.isAlive() || !canAttack(target) || !getSensing().hasLineOfSight(target)) {
                 return;
             }
-            attack = nextAttack();
-            nextAttack = (nextAttack + 1) % (isSecondPhase()
-                    ? SECOND_PHASE_NORMAL_ATTACKS.length + 1 : ATTACK_SEQUENCE.length);
-            pendingAttack = null;
+            Attack next = pollNextAttack();
+            attack = next;
             attackYaw = (float) (Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90.0D);
-            lastAttackOrigin = position();
             struckTargets.clear();
             attackTick = 0;
             entityData.set(ATTACK_YAW, attackYaw);
             entityData.set(ATTACKING, true);
+            entityData.set(DASHING, next == Attack.DASH);
+            entityData.set(SHIELDED, isShieldedNow());
             getNavigation().stop();
-            triggerAnim(ATTACK_CONTROLLER, attack.animation);
+            triggerAnim(ATTACK_CONTROLLER, next.animation);
         }
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<OcureamEntity> controller =
-                new AnimationController<>(this, ATTACK_CONTROLLER, 0, state -> PlayState.STOP);
+        AnimationController<OcureamEntity> controller = new AnimationController<>(this, ATTACK_CONTROLLER, 0, state -> {
+            if (ALWAYS_PLAY_ATTACK5) {
+                // Driven from the state handler instead of a trigger packet so it also plays on
+                // entities that no player was tracking when they were first ticked.
+                return state.setAndContinue(ATTACK5_LOOP_ANIMATION);
+            }
+            return PlayState.STOP;
+        });
         for (Attack move : Attack.values()) {
-            controller.triggerableAnim(move.animation, RawAnimation.begin().thenPlay(move.animation));
+            controller.triggerableAnim(move.animation, RawAnimation.begin().thenPlayAndHold(move.animation));
         }
+        controller.triggerableAnim(DEATH_ANIMATION, RawAnimation.begin().thenPlayAndHold(DEATH_ANIMATION));
         controllers.add(controller);
+    }
+
+    @Override
+    public double getBoneResetTime() {
+        return 0;
     }
 
     @Override

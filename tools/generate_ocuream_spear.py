@@ -9,7 +9,8 @@ ANIMATIONS = json.loads((ASSETS / "animations/entity/ocuream.animation.json").re
 BONES = {b["name"]: b for b in GEOMETRY["minecraft:geometry"][0]["bones"]}
 WINDOWS = {"attack": [(0.500, 0.625)], "attack1": [(0.375, 0.4583), (0.65, 0.75)],
            "attack2": [(1.0833, 1.2083)],
-           "attack4": [(0.500, 0.625), (0.9583, 1.25)]}
+           "attack4": [(0.500, 0.625), (0.9583, 1.25)],
+           "attack5": [(0.5833, 1.25)]}
 
 
 def vector(frame, side):

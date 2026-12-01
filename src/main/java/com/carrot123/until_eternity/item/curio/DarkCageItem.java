@@ -17,9 +17,9 @@ import java.util.List;
 public class DarkCageItem extends BaseModCurioItem {
     static final double FOCUS_DAMAGE_AMOUNT = 0.13D;
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation("until_eternity", "dark_cage");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "dark_cage");
     private static final ResourceLocation SPELL_POWER =
-            new ResourceLocation("goety_revelation", "spell_power");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "spell_power");
 
     public DarkCageItem() {
         super(

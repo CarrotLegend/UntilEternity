@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 final class ImmortalAltarVisualRenderer {
-    private static final ResourceLocation ALTAR_TEXTURE = new ResourceLocation(
+    private static final ResourceLocation ALTAR_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             "until_eternity",
             "textures/block/immortal_altar.png");
 

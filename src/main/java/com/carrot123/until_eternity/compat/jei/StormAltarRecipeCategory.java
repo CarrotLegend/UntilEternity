@@ -11,7 +11,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
-
+@SuppressWarnings("removal")
 public final class StormAltarRecipeCategory implements IRecipeCategory<StormAltarRecipe> {
     private final IDrawable background;
     private final IDrawable icon;

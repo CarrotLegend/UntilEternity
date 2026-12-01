@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.client.tooltip;
 
-import com.mojang.datafixers.util.Either;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.ModItems;
-import com.carrot123.until_eternity.until_eternity;
+import com.mojang.datafixers.util.Either;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
@@ -15,7 +15,7 @@ public final class HorrorHuntTooltipEvents {
     }
 
     @Mod.EventBusSubscriber(
-            modid = until_eternity.MODID,
+            modid = UntilEternity.MODID,
             bus = Mod.EventBusSubscriber.Bus.FORGE,
             value = Dist.CLIENT)
     public static final class ForgeEvents {
@@ -37,7 +37,7 @@ public final class HorrorHuntTooltipEvents {
     }
 
     @Mod.EventBusSubscriber(
-            modid = until_eternity.MODID,
+            modid = UntilEternity.MODID,
             bus = Mod.EventBusSubscriber.Bus.MOD,
             value = Dist.CLIENT)
     public static final class ModEvents {

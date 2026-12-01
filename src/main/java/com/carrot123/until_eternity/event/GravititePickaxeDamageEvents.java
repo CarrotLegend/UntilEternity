@@ -1,13 +1,13 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.combat.GravititePickaxeAttackContext;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID)
 public final class GravititePickaxeDamageEvents {
     private GravititePickaxeDamageEvents() {
     }

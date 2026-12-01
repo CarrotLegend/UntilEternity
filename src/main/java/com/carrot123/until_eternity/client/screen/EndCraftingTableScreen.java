@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.client.screen;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.menu.EndCraftingTableMenu;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class EndCraftingTableScreen extends AbstractContainerScreen<EndCraftingTableMenu> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(
-            until_eternity.MODID,
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            UntilEternity.MODID,
             "textures/gui/container/end_crafting_table.png");
 
     public EndCraftingTableScreen(EndCraftingTableMenu menu, Inventory inventory, Component title) {

@@ -1,20 +1,14 @@
 package com.carrot123.until_eternity.client.trial;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ModBlocks;
 import com.carrot123.until_eternity.trial.TrialPortalBlock;
 import com.carrot123.until_eternity.trial.TrialPortalBlockEntity;
 import com.carrot123.until_eternity.trial.TrialPortalGeometry;
-import com.carrot123.until_eternity.until_eternity;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,14 +30,10 @@ import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 /** World-only portal refraction. No full-screen overlay is ever drawn over the HUD. */
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, value = Dist.CLIENT)
 public final class TrialPortalVisuals {
     private static final int SEGMENTS = 96;
     private static final double MASK_RADIUS = 2.45;
@@ -57,16 +47,16 @@ public final class TrialPortalVisuals {
 
     private TrialPortalVisuals() {}
 
-    @Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class Registration {
         @SubscribeEvent public static void registerShaders(RegisterShadersEvent event) {
             shader = null;
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                        new ResourceLocation(until_eternity.MODID, "trial_refraction"), DefaultVertexFormat.POSITION_TEX),
+                        ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "trial_refraction"), DefaultVertexFormat.POSITION_TEX),
                         loaded -> shader = loaded);
             } catch (IOException | RuntimeException ex) {
-                until_eternity.LOGGER.warn("Trial refraction shader failed to load; using dynamic geometry", ex);
+                UntilEternity.LOGGER.warn("Trial refraction shader failed to load; using dynamic geometry", ex);
             }
             releaseTargets();
         }
@@ -156,7 +146,7 @@ public final class TrialPortalVisuals {
                 drawPlanes(event, true);
             }
         } catch (RuntimeException ex) {
-            until_eternity.LOGGER.warn("Trial portal shader unavailable; using dynamic geometry fallback", ex);
+            UntilEternity.LOGGER.warn("Trial portal shader unavailable; using dynamic geometry fallback", ex);
             shader = null;
         } finally {
             if (pushedModelView) {

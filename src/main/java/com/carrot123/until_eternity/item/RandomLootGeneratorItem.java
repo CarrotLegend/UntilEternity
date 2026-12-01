@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.item;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -174,14 +174,14 @@ public final class RandomLootGeneratorItem extends Item {
             @Nullable RuntimeException exception
     ) {
         if (exception == null) {
-            until_eternity.LOGGER.warn(
+            UntilEternity.LOGGER.warn(
                     "Player {} ({}) tried to open a random loot generator with invalid loot table '{}'",
                     player.getGameProfile().getName(),
                     player.getUUID(),
                     lootTableId
             );
         } else {
-            until_eternity.LOGGER.warn(
+            UntilEternity.LOGGER.warn(
                     "Failed to generate loot table '{}' for player {} ({})",
                     lootTableId,
                     player.getGameProfile().getName(),

@@ -14,22 +14,8 @@ import java.util.function.Consumer;
 
 @Mixin(value = ItemStack.class, remap = false)
 public abstract class TarotMagicianItemStackMixin {
-
-    @Inject(
-            method = {
-                    "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
-                    "m_41622_(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"
-            },
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private <T extends LivingEntity> void untilEternity$preventDurabilityLoss(
-            int amount,
-            T entity,
-            Consumer<T> breakCallback,
-            CallbackInfo ci
-    ) {
+    @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true, remap = true)
+    private <T extends LivingEntity> void untilEternity$preventDurabilityLoss(int amount, T entity, Consumer<T> onBroken, CallbackInfo ci) {
         if (amount <= 0) {
             return;
         }
@@ -42,17 +28,13 @@ public abstract class TarotMagicianItemStackMixin {
             return;
         }
 
-        ItemStack stack =
-                (ItemStack) (Object) this;
+        ItemStack stack = (ItemStack) (Object) this;
 
         if (!stack.isDamageableItem()) {
             return;
         }
 
-        if (!TarotSingleCardPresence.has(
-                player,
-                ItemRegistry.the_magician.get()
-        )) {
+        if (!TarotSingleCardPresence.has(player, ItemRegistry.the_magician.get())) {
             return;
         }
 

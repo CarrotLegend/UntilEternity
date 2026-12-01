@@ -3,7 +3,6 @@ package com.carrot123.until_eternity.event;
 import com.carrot123.until_eternity.item.ModItems;
 import com.carrot123.until_eternity.network.ModNetworking;
 import com.carrot123.until_eternity.network.TrueBedrockActivationS2CPacket;
-
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +17,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
@@ -27,7 +25,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
-
 import top.theillusivec4.curios.api.CuriosApi;
 
 @Mod.EventBusSubscriber(
@@ -41,7 +38,7 @@ public final class TrueBedrockEvents {
     private static final TagKey<DamageType> FORGE_MAGIC_DAMAGE =
             TagKey.create(
                     Registries.DAMAGE_TYPE,
-                    new ResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(
                             "forge",
                             "is_magic"
                     )

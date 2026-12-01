@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.event;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -13,7 +13,7 @@ import org.confluence.terra_curio.misc.ModAttributes;
 import java.util.List;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT)
 public final class NetherworldKatanaTooltipEvents {

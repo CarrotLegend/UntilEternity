@@ -53,6 +53,6 @@ public final class UniversalSmithingTemplateItem extends SmithingTemplateItem {
     }
 
     private static ResourceLocation minecraftIcon(String path) {
-        return new ResourceLocation("minecraft", path);
+        return ResourceLocation.fromNamespaceAndPath("minecraft", path);
     }
 }

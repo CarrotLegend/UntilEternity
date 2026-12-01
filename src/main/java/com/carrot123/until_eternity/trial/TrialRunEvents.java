@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.trial;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.goetyrevelation.TrialApollyonIdentity;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -14,15 +14,14 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TrialRunEvents {
     private static final Set<BlockPos> ACTIVE = new HashSet<>();
 
@@ -168,7 +167,7 @@ public final class TrialRunEvents {
             return;
         }
 
-        until_eternity.LOGGER.info(
+        UntilEternity.LOGGER.info(
                 "Discarding stale trial mob on join: uuid={} type={} pos={} monument={} run={}",
                 entity.getUUID(),
                 entity.getType(),

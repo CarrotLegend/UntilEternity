@@ -1,15 +1,7 @@
 package com.carrot123.until_eternity.item;
 
-import com.carrot123.until_eternity.compat.SummoningRitualsCompat;
 import com.carrot123.until_eternity.block.ModBlocks;
-
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
+import com.carrot123.until_eternity.compat.SummoningRitualsCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,12 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PickaxeItem;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -36,13 +23,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
 @SuppressWarnings("null")
 public class FinalIngotPickaxe extends PickaxeItem {
     private static final int AREA_BREAK_COOLDOWN = 10;
     private static final float FINAL_PICKAXE_SPEED_MULTIPLIER = 12.0F;
 
     private static final ResourceLocation EROSION_DEEPSLATE_BRICKS_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "eeeabsmobs",
                     "erosion_deepslate_bricks"
             );

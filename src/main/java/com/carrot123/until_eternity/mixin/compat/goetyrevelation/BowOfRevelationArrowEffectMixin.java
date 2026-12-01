@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,102 +25,48 @@ import java.util.List;
 
 @Mixin(value = DeathArrow.class, priority = 2000)
 public abstract class BowOfRevelationArrowEffectMixin {
+    @Unique
+    private static final int untilEternity$DURATION = 200;
+    @Unique
+    private static final int untilEternity$AMPLIFIER = 0;
+    @Unique
+    private static final ResourceLocation VOID_CORROSION = ResourceLocation.fromNamespaceAndPath("until_eternity", "void_corrosion");
 
-    private static final int DURATION = 200;
-    private static final int AMPLIFIER = 0;
-
-    private static final ResourceLocation VOID_CORROSION =
-            new ResourceLocation(
-                    "until_eternity",
-                    "void_corrosion"
-            );
-
-    private static final List<ResourceLocation> EFFECT_POOL =
-            List.of(
-                    new ResourceLocation(
-                            "goety",
-                            "sapped"
-                    ),
-                    new ResourceLocation(
-                            "goety",
-                            "ender_ground"
-                    ),
-                    new ResourceLocation(
-                            "goety",
-                            "wane"
-                    ),
-                    new ResourceLocation(
-                            "goety",
-                            "busted"
-                    ),
+    private static final List<ResourceLocation> EFFECT_POOL = List.of(
+                    ResourceLocation.fromNamespaceAndPath("goety", "sapped"),
+                    ResourceLocation.fromNamespaceAndPath("goety", "ender_ground"),
+                    ResourceLocation.fromNamespaceAndPath("goety", "wane"),
+                    ResourceLocation.fromNamespaceAndPath("goety", "busted"),
                     VOID_CORROSION,
-                    new ResourceLocation(
-                            "minecraft",
-                            "weakness"
-                    ),
-                    new ResourceLocation(
-                            "minecraft",
-                            "blindness"
-                    ),
-                    new ResourceLocation(
-                            "minecraft",
-                            "poison"
-                    ),
-                    new ResourceLocation(
-                            "minecraft",
-                            "wither"
-                    ),
-                    new ResourceLocation(
-                            "cataclysm",
-                            "abyssal_burn"
-                    ),
-                    new ResourceLocation(
-                            "cataclysm",
-                            "blazing_brand"
-                    ),
-                    new ResourceLocation(
-                            "irons_spellbooks",
-                            "rend"
-                    )
+                    ResourceLocation.fromNamespaceAndPath("minecraft", "weakness"),
+                    ResourceLocation.fromNamespaceAndPath("minecraft", "blindness"),
+                    ResourceLocation.fromNamespaceAndPath("minecraft", "poison"),
+                    ResourceLocation.fromNamespaceAndPath("minecraft", "wither"),
+                    ResourceLocation.fromNamespaceAndPath("cataclysm", "abyssal_burn"),
+                    ResourceLocation.fromNamespaceAndPath("cataclysm", "blazing_brand"),
+                    ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "rend")
             );
 
-    @Inject(
-            method = {
-                    "doPostHurtEffects",
-                    "m_7761_"
-            },
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private void untilEternity$replaceRevelationBowEffects(
-            LivingEntity target,
-            CallbackInfo ci
-    ) {
+    @Inject(method = "doPostHurtEffects", at = @At("HEAD"), cancellable = true)
+    private void untilEternity$replaceRevelationBowEffects(LivingEntity livingEntity, CallbackInfo ci) {
         DeathArrow arrow =
                 (DeathArrow) (Object) this;
 
-        if (!arrow.getPersistentData().getBoolean(
-                BowOfRevelationEffectEvents.REVELATION_ARROW_TAG
-        )) {
+        if (!arrow.getPersistentData().getBoolean(BowOfRevelationEffectEvents.REVELATION_ARROW_TAG)) {
             return;
         }
 
         ci.cancel();
 
-        if (target.level().isClientSide()) {
+        if (livingEntity.level().isClientSide()) {
             return;
         }
 
-        target.invulnerableTime = 0;
+        livingEntity.invulnerableTime = 0;
 
-        preserveDeathArrowOwnerEffects(
-                arrow,
-                target
-        );
+        preserveDeathArrowOwnerEffects(arrow, livingEntity);
 
-        List<ResourceLocation> availableEffects =
-                new ArrayList<>();
+        List<ResourceLocation> availableEffects = new ArrayList<>();
 
         for (ResourceLocation effectId : EFFECT_POOL) {
             if (VOID_CORROSION.equals(effectId)) {
@@ -127,8 +74,7 @@ public abstract class BowOfRevelationArrowEffectMixin {
                 continue;
             }
 
-            if (ForgeRegistries.MOB_EFFECTS
-                    .getValue(effectId) != null) {
+            if (ForgeRegistries.MOB_EFFECTS.getValue(effectId) != null) {
                 availableEffects.add(effectId);
             }
         }
@@ -137,47 +83,28 @@ public abstract class BowOfRevelationArrowEffectMixin {
             return;
         }
 
-        ResourceLocation effectId =
-                availableEffects.get(
-                        arrow.level().random.nextInt(
-                                availableEffects.size()
-                        )
-                );
+        ResourceLocation effectId = availableEffects.get(arrow.level().random.nextInt(availableEffects.size()));
 
         Entity owner = arrow.getOwner();
 
         if (VOID_CORROSION.equals(effectId)) {
             if (owner instanceof Player player) {
-                VoidCorrosionEffectApplier.forceApply(
-                        target,
-                        player
-                );
+                VoidCorrosionEffectApplier.forceApply(livingEntity, player);
             }
             return;
         }
 
-        MobEffect effect =
-                ForgeRegistries.MOB_EFFECTS
-                        .getValue(effectId);
+        MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(effectId);
 
         if (effect == null) {
             return;
         }
 
-        target.addEffect(
-                new MobEffectInstance(
-                        effect,
-                        DURATION,
-                        AMPLIFIER
-                ),
-                owner
-        );
+        livingEntity.addEffect(new MobEffectInstance(effect, untilEternity$DURATION, untilEternity$AMPLIFIER), owner);
     }
 
-    private static void preserveDeathArrowOwnerEffects(
-            DeathArrow arrow,
-            LivingEntity target
-    ) {
+    @Unique
+    private static void preserveDeathArrowOwnerEffects(DeathArrow arrow, LivingEntity target) {
         Entity owner = arrow.getOwner();
 
         if (!(owner instanceof LivingEntity livingOwner)) {
@@ -189,8 +116,7 @@ public abstract class BowOfRevelationArrowEffectMixin {
         }
 
         if (livingOwner.level().dimension() == Level.NETHER) {
-            float voidDamage =
-                    target.getMaxHealth() * 0.05F;
+            float voidDamage = target.getMaxHealth() * 0.05F;
 
             if (target.getHealth() > voidDamage + 1.0F) {
                 target.heal(-voidDamage);

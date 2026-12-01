@@ -1,10 +1,8 @@
 
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.goetyrevelation.VenomousWhipUpgradeHelper;
-import com.carrot123.until_eternity.until_eternity;
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -14,14 +12,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class VenomousWhipAttributeEvents {
 
     private static final ResourceLocation SERVANT_DAMAGE =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "eternal_career",
                     "servant_damage"
             );

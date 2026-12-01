@@ -14,7 +14,7 @@ import shiroroku.tarotcards.Item.TarotItem;
 public final class TarotCardHelper {
     public static final String REVERSED_TAG = "until_eternity:tarot_reversed";
     public static final TagKey<Item> TAROT_CARDS_TAG = ItemTags.create(
-            new ResourceLocation("tarotcards", "tarot_cards"));
+            ResourceLocation.fromNamespaceAndPath("tarotcards", "tarot_cards"));
 
     private TarotCardHelper() {
     }

@@ -1,32 +1,14 @@
 package com.carrot123.until_eternity.item;
 
-import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
-import com.carrot123.until_eternity.block.ModBlocks;
-import com.carrot123.until_eternity.registry.ModEntities;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ImmortalAltarBlockItem;
-import com.carrot123.until_eternity.item.curio.DarkCageItem;
-import com.carrot123.until_eternity.item.curio.DyingFuryItem;
-import com.carrot123.until_eternity.item.curio.HorrorHuntItem;
-import com.carrot123.until_eternity.item.curio.AttributeCurioItem;
-import com.carrot123.until_eternity.item.curio.CurioAttributeProfile;
-import com.carrot123.until_eternity.item.curio.CurioAttributeSpec;
-import com.carrot123.until_eternity.item.curio.ImmuneCurioItem;
-import com.carrot123.until_eternity.item.curio.IronAttributeCurioItem;
-import com.carrot123.until_eternity.item.curio.LifeCapItem;
-import com.carrot123.until_eternity.item.curio.MithrilGlovesItem;
-import com.carrot123.until_eternity.item.curio.PewterGlovesItem;
-import com.carrot123.until_eternity.item.curio.VoidRingItem;
-import com.carrot123.until_eternity.item.curio.VoidGripItem;
-import com.carrot123.until_eternity.item.curio.WarpedRingItem;
+import com.carrot123.until_eternity.block.ModBlocks;
+import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
+import com.carrot123.until_eternity.item.curio.*;
 import com.carrot123.until_eternity.item.curio.charm.DivineSoulLampItem;
 import com.carrot123.until_eternity.item.curio.charm.RedemptionCharmItem;
-import com.carrot123.until_eternity.item.curio.ProofOfSpurnerItem;
 import com.carrot123.until_eternity.item.lore.LoreBookItem;
-import com.carrot123.until_eternity.until_eternity;
-import com.carrot123.until_eternity.item.curio.HeadChefGlovesItem;
-import com.carrot123.until_eternity.item.curio.HellPendantItem;
-import com.carrot123.until_eternity.item.TavernOwnerDiaryItem;
+import com.carrot123.until_eternity.registry.ModEntities;
 import com.carrot123.until_eternity.trial.TrialKeyItem;
 import com.carrot123.until_eternity.trial.TrialMonumentItem;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
@@ -36,20 +18,18 @@ import io.redspace.ironsspellbooks.registries.UpgradeOrbTypeRegistry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.*;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
 import java.util.List;
 
 @SuppressWarnings("null")
 public class ModItems {
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, until_eternity.MODID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, UntilEternity.MODID);
     public static final RegistryObject<Item> OCUREAM_SPAWN_EGG = ITEMS.register("ocuream_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.OCUREAM, 0x491725, 0xDEAB39, new Item.Properties()));
     public static final RegistryObject<Item> DRAGONBREATH_INGOT = ITEMS.register("dragonbreath_ingot", () -> new Item(new Item.Properties()));
@@ -145,7 +125,7 @@ public class ModItems {
     public static final RegistryObject<Item> RING_OF_WARPED_COOLING = ITEMS.register("ring_of_warped_cooling", () -> new WarpedRingItem(itemId("ring_of_warped_cooling"), GoetyRevelationAttributesCompat.SPELL_COOLDOWN, "spell_cooldown", 0.05, AttributeModifier.Operation.ADDITION, 3));
     public static final RegistryObject<Item> VOID_RING = ITEMS.register("void_ring", VoidRingItem::new);
     public static final RegistryObject<CelestialOnionItem> CELESTIAL_ONION = ITEMS.register("celestial_onion", CelestialOnionItem::new);
-    public static final ResourceKey<UpgradeOrbType> SPELL_POWER_ORB_TYPE = ResourceKey.create(UpgradeOrbTypeRegistry.UPGRADE_ORB_REGISTRY_KEY, new ResourceLocation("until_eternity", "spell_power"));
+    public static final ResourceKey<UpgradeOrbType> SPELL_POWER_ORB_TYPE = ResourceKey.create(UpgradeOrbTypeRegistry.UPGRADE_ORB_REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath("until_eternity", "spell_power"));
     public static final RegistryObject<Item> SPELL_POWER_UPGRADE_ORB = ITEMS.register("spell_power_upgrade_orb", () -> new UpgradeOrbItem(new Item.Properties(), SPELL_POWER_ORB_TYPE));
     public static final RegistryObject<Item> TRUE_BEDROCK = ITEMS.register("true_bedrock", () -> new TrueBedrockItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> HEAD_CHEF_GLOVES = ITEMS.register("head_chef_gloves", HeadChefGlovesItem::new);
@@ -155,11 +135,11 @@ public class ModItems {
     public static final RegistryObject<Item> HELL_PENDANT = ITEMS.register("hell_pendant", () -> new HellPendantItem(new Item.Properties().stacksTo(1)));
 
     private static ResourceLocation goetyRevelationAttribute(String path) {
-        return new ResourceLocation("goety_revelation", path);
+        return ResourceLocation.fromNamespaceAndPath("goety_revelation", path);
     }
 
     private static ResourceLocation itemId(String path) {
-        return new ResourceLocation(until_eternity.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, path);
     }
 
     public static void register(IEventBus eventBus) {

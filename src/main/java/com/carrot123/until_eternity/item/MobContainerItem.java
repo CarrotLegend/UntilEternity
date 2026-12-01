@@ -377,7 +377,7 @@ public final class MobContainerItem extends Item {
 
         if (storedEntity.contains(TAG_ENTITY_ID, Tag.TAG_STRING)) {
             try {
-                ResourceLocation entityId = new ResourceLocation(
+                ResourceLocation entityId = ResourceLocation.parse(
                         storedEntity.getString(TAG_ENTITY_ID));
                 EntityType<?> entityType =
                         ForgeRegistries.ENTITY_TYPES.getValue(entityId);

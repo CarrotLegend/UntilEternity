@@ -1,9 +1,9 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ModBlocks;
-import com.carrot123.until_eternity.item.ModItems;
 import com.carrot123.until_eternity.item.FinalIngotPickaxe;
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.item.ModItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +15,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID)
 public final class FinalIngotPickaxeInteractionEvents {
     private FinalIngotPickaxeInteractionEvents() {
     }

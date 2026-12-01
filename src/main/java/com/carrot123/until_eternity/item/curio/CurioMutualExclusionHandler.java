@@ -167,7 +167,7 @@ public final class CurioMutualExclusionHandler {
     private static ResourceLocation id(
             String path
     ) {
-        return new ResourceLocation(
+        return ResourceLocation.fromNamespaceAndPath(
                 "until_eternity",
                 path
         );

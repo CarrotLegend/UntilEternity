@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.revelationfix;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraftforge.fml.ModList;
 
 import java.lang.reflect.InvocationTargetException;
@@ -33,6 +33,6 @@ public final class RevelationFixAbsoluteDamageBootstrap {
                     exception.getCause()
             );
         }
-        until_eternity.LOGGER.info("Registered RevelationFix absolute weapon damage compatibility");
+        UntilEternity.LOGGER.info("Registered RevelationFix absolute weapon damage compatibility");
     }
 }

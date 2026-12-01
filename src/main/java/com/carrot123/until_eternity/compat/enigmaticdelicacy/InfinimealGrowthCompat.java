@@ -14,16 +14,16 @@ import java.util.Locale;
 
 public final class InfinimealGrowthCompat {
     public static final ResourceLocation ENIGMATIC_BUSH =
-            new ResourceLocation("enigmaticdelicacy", "enigmatic_bush");
+            ResourceLocation.fromNamespaceAndPath("enigmaticdelicacy", "enigmatic_bush");
 
     public static final ResourceLocation ASTRAL_SAPLING =
-            new ResourceLocation("enigmaticdelicacy", "astral_sapling");
+            ResourceLocation.fromNamespaceAndPath("enigmaticdelicacy", "astral_sapling");
 
     public static final ResourceLocation ASTRAL_LEAVES =
-            new ResourceLocation("enigmaticdelicacy", "astral_leaves");
+            ResourceLocation.fromNamespaceAndPath("enigmaticdelicacy", "astral_leaves");
 
     public static final ResourceLocation BLOSSOMING_ASTRAL_LEAVES =
-            new ResourceLocation("enigmaticdelicacy", "blossoming_astral_leaves");
+            ResourceLocation.fromNamespaceAndPath("enigmaticdelicacy", "blossoming_astral_leaves");
 
     private static final int ASTRAL_GROWTH_TICKS = 128;
     private static final int ASTRAL_FRUIT_SEARCH_DEPTH = 16;

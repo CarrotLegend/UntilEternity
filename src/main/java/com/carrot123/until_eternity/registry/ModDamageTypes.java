@@ -1,11 +1,11 @@
 package com.carrot123.until_eternity.registry;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,10 +17,10 @@ import javax.annotation.Nullable;
 public final class ModDamageTypes {
     public static final ResourceKey<DamageType> SACRIFICE = ResourceKey.create(
             Registries.DAMAGE_TYPE,
-            new ResourceLocation(until_eternity.MODID, "sacrifice"));
+            ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "sacrifice"));
     public static final ResourceKey<DamageType> BYPASS_ALL = ResourceKey.create(
             Registries.DAMAGE_TYPE,
-            new ResourceLocation(until_eternity.MODID, "bypass_all"));
+            ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "bypass_all"));
 
     private ModDamageTypes() {
     }

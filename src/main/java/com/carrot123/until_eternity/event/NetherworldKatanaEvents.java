@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.eeeabsmobs.ImmortalScarCombatLogic;
 import com.carrot123.until_eternity.registry.ModMobEffects;
-import com.carrot123.until_eternity.until_eternity;
 import com.eeeab.eeeabsmobs.sever.init.ItemInit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,7 +19,7 @@ import org.confluence.terra_curio.misc.ModAttributes;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class NetherworldKatanaEvents {
     public static final UUID CRITICAL_CHANCE_UUID = UUID.fromString(

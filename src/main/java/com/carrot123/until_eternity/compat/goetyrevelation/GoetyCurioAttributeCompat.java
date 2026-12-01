@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.goetyrevelation;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.curio.CurioModifierId;
 import com.carrot123.until_eternity.registry.ModAttributes;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
@@ -19,7 +19,7 @@ import top.theillusivec4.curios.api.event.CurioAttributeModifierEvent;
 
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class GoetyCurioAttributeCompat {
     private static final String BELT_SLOT = "belt";
     private static final String BODY_SLOT = "body";
@@ -28,21 +28,21 @@ public final class GoetyCurioAttributeCompat {
     private static final String HEAD_SLOT = "head";
 
     private static final ResourceLocation FOCUS_BAG_ID =
-            new ResourceLocation("goety", "focus_bag");
+            ResourceLocation.fromNamespaceAndPath("goety", "focus_bag");
     private static final ResourceLocation FOCUS_PACK_ID =
-            new ResourceLocation("goety", "focus_pack");
+            ResourceLocation.fromNamespaceAndPath("goety", "focus_pack");
     private static final ResourceLocation DARK_ROBE_ID =
-            new ResourceLocation("goety", "dark_robe");
+            ResourceLocation.fromNamespaceAndPath("goety", "dark_robe");
     private static final ResourceLocation GRAND_ROBE_ID =
-            new ResourceLocation("goety", "grand_robe");
+            ResourceLocation.fromNamespaceAndPath("goety", "grand_robe");
     private static final ResourceLocation GOLD_FEATHER_ID =
-            new ResourceLocation("goety_revelation", "gold_feather");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "gold_feather");
     private static final ResourceLocation QUIETUS_STAR_ID =
-            new ResourceLocation("goety_revelation", "quietus_star");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "quietus_star");
     private static final ResourceLocation HALO_OF_THE_END_ID =
-            new ResourceLocation("goety_revelation", "halo_of_the_end");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "halo_of_the_end");
     private static final ResourceLocation SPELL_POWER_ID =
-            new ResourceLocation("goety_revelation", "spell_power");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "spell_power");
 
     private static final double FOCUS_BAG_BONUS = 1.0D;
     private static final double FOCUS_PACK_BONUS = 1.5D;
@@ -163,7 +163,7 @@ public final class GoetyCurioAttributeCompat {
     ) {
         event.addModifier(attribute, new AttributeModifier(
                 CurioModifierId.create(event.getUuid(), modifierKey),
-                until_eternity.MODID + ":external_curio/" + modifierKey,
+                UntilEternity.MODID + ":external_curio/" + modifierKey,
                 amount,
                 operation
         ));

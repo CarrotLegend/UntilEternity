@@ -46,7 +46,7 @@ final class RandomLootGeneratorData {
     }
 
     private static ResourceLocation chest(String path) {
-        return new ResourceLocation(
+        return ResourceLocation.fromNamespaceAndPath(
                 "minecraft",
                 "chests/" + path
         );

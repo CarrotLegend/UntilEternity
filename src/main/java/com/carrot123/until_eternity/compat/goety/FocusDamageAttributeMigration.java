@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.compat.goety;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.registry.ModAttributes;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FocusDamageAttributeMigration {
     static final String MIGRATION_KEY =

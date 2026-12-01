@@ -1,15 +1,14 @@
 package com.carrot123.until_eternity.compat.goetyrevelation;
 
+import com.carrot123.until_eternity.UntilEternity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.ForgeRegistries;
+
 import java.lang.reflect.Field;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-
-import com.carrot123.until_eternity.until_eternity;
-
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public final class GoetyRevelationPuzzleWhitelist {
     private static final String PUZZLE_ITEMS_CLASS =
@@ -17,47 +16,47 @@ public final class GoetyRevelationPuzzleWhitelist {
     private static final int REQUIRED_PUZZLE_COUNT = 4;
 
     public static final Set<ResourceLocation> ALLOWED_PUZZLES = Set.of(
-            new ResourceLocation("minecraft", "chorus_flower"),
-            new ResourceLocation("goety", "blazing_horn"),
-            new ResourceLocation("goety", "shadow_essence"),
-            new ResourceLocation("minecraft", "totem_of_undying"),
-            new ResourceLocation("goety", "withered_manuscript"),
-            new ResourceLocation("minecraft:sniffer_egg"),
-            new ResourceLocation("goety:philosophers_stone"),
-            new ResourceLocation("minecraft:end_stone"),
-            new ResourceLocation("goety:night_beacon"),
-            new ResourceLocation("goety:pithos"),
-            new ResourceLocation("minecraft:echo_shard"),
-            new ResourceLocation("minecraft:bed"),
-            new ResourceLocation("goety:arca"),
-            new ResourceLocation("goety:animation_core"),
-            new ResourceLocation("minecraft:glow_lichen"),
-            new ResourceLocation("goety:totem_of_souls"),
-            new ResourceLocation("minecraft:beacon"),
-            new ResourceLocation("goety:forbidden_piece"),
-            new ResourceLocation("minecraft:end_crystal"),
-            new ResourceLocation("minecraft:bone"),
-            new ResourceLocation("minecraft:iron_ingot"),
-            new ResourceLocation("minecraft:red_flower"),
-            new ResourceLocation("goety:shriek_obelisk"),
-            new ResourceLocation("goety:animator"),
-            new ResourceLocation("goety:ectoplasm"),
-            new ResourceLocation("goety:tunnel_focus"),
-            new ResourceLocation("goety:black_book"),
-            new ResourceLocation("goety:infernal_tome"),
-            new ResourceLocation("goety:raging_matter"),
-            new ResourceLocation("minecraft:deadbush"),
-            new ResourceLocation("minecraft:recovery_compass"),
-            new ResourceLocation("irons_spellbooks:tarnished_helmet"),
-            new ResourceLocation("irons_spellbooks:permafrost_shard"),
-            new ResourceLocation("irons_spellbooks:invisibility_ring"),
-            new ResourceLocation("irons_spellbooks:arcane_debris"),
-            new ResourceLocation("irons_spellbooks:ruined_book"),
-            new ResourceLocation("cataclysm:ignitium_block"),
-            new ResourceLocation("cataclysm:aptrgangr_head"),
-            new ResourceLocation("cataclysm:void_lantern_block"),
-            new ResourceLocation("aquamirae:rune_of_the_storm"),
-            new ResourceLocation("enigmaticlegacy:cosmic_cake")
+            ResourceLocation.fromNamespaceAndPath("minecraft", "chorus_flower"),
+            ResourceLocation.fromNamespaceAndPath("goety", "blazing_horn"),
+            ResourceLocation.fromNamespaceAndPath("goety", "shadow_essence"),
+            ResourceLocation.fromNamespaceAndPath("minecraft", "totem_of_undying"),
+            ResourceLocation.fromNamespaceAndPath("goety", "withered_manuscript"),
+            ResourceLocation.parse("minecraft:sniffer_egg"),
+            ResourceLocation.parse("goety:philosophers_stone"),
+            ResourceLocation.parse("minecraft:end_stone"),
+            ResourceLocation.parse("goety:night_beacon"),
+            ResourceLocation.parse("goety:pithos"),
+            ResourceLocation.parse("minecraft:echo_shard"),
+            ResourceLocation.parse("minecraft:bed"),
+            ResourceLocation.parse("goety:arca"),
+            ResourceLocation.parse("goety:animation_core"),
+            ResourceLocation.parse("minecraft:glow_lichen"),
+            ResourceLocation.parse("goety:totem_of_souls"),
+            ResourceLocation.parse("minecraft:beacon"),
+            ResourceLocation.parse("goety:forbidden_piece"),
+            ResourceLocation.parse("minecraft:end_crystal"),
+            ResourceLocation.parse("minecraft:bone"),
+            ResourceLocation.parse("minecraft:iron_ingot"),
+            ResourceLocation.parse("minecraft:red_flower"),
+            ResourceLocation.parse("goety:shriek_obelisk"),
+            ResourceLocation.parse("goety:animator"),
+            ResourceLocation.parse("goety:ectoplasm"),
+            ResourceLocation.parse("goety:tunnel_focus"),
+            ResourceLocation.parse("goety:black_book"),
+            ResourceLocation.parse("goety:infernal_tome"),
+            ResourceLocation.parse("goety:raging_matter"),
+            ResourceLocation.parse("minecraft:deadbush"),
+            ResourceLocation.parse("minecraft:recovery_compass"),
+            ResourceLocation.parse("irons_spellbooks:tarnished_helmet"),
+            ResourceLocation.parse("irons_spellbooks:permafrost_shard"),
+            ResourceLocation.parse("irons_spellbooks:invisibility_ring"),
+            ResourceLocation.parse("irons_spellbooks:arcane_debris"),
+            ResourceLocation.parse("irons_spellbooks:ruined_book"),
+            ResourceLocation.parse("cataclysm:ignitium_block"),
+            ResourceLocation.parse("cataclysm:aptrgangr_head"),
+            ResourceLocation.parse("cataclysm:void_lantern_block"),
+            ResourceLocation.parse("aquamirae:rune_of_the_storm"),
+            ResourceLocation.parse("enigmaticlegacy:cosmic_cake")
     );
 
     private GoetyRevelationPuzzleWhitelist() {
@@ -69,7 +68,7 @@ public final class GoetyRevelationPuzzleWhitelist {
             Field puzzleItemsField = puzzleItemsClass.getField("puzzleItems");
             Object fieldValue = puzzleItemsField.get(null);
             if (!(fieldValue instanceof Map<?, ?> puzzleItems)) {
-                until_eternity.LOGGER.error(
+                UntilEternity.LOGGER.error(
                         "Goety Revelation puzzleItems field is not a Map; puzzle whitelist was not applied");
                 return;
             }
@@ -88,7 +87,7 @@ public final class GoetyRevelationPuzzleWhitelist {
                 Set<ResourceLocation> unavailableIds =
                         new LinkedHashSet<>(ALLOWED_PUZZLES);
                 unavailableIds.removeAll(availableAllowedIds);
-                until_eternity.LOGGER.error(
+                UntilEternity.LOGGER.error(
                         "Goety Revelation puzzle whitelist has only {} valid entries; at least {} are required. "
                                 + "The original puzzle pool will be used. Missing or unavailable entries: {}",
                         availableAllowedIds.size(),
@@ -105,12 +104,12 @@ public final class GoetyRevelationPuzzleWhitelist {
                 return id == null || !availableAllowedIds.contains(id);
             });
 
-            until_eternity.LOGGER.info(
+            UntilEternity.LOGGER.info(
                     "Applied Goety Revelation puzzle whitelist with {} entries: {}",
                     puzzleItems.size(),
                     availableAllowedIds);
         } catch (ReflectiveOperationException | RuntimeException exception) {
-            until_eternity.LOGGER.error(
+            UntilEternity.LOGGER.error(
                     "Failed to apply the Goety Revelation puzzle whitelist; the original puzzle pool will be used",
                     exception);
         }

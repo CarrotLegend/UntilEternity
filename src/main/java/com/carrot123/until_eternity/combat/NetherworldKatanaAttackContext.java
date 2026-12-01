@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /** Player.attack identity used by the katana's existing RevelationFix event path. */
 public final class NetherworldKatanaAttackContext {
     public static final ResourceLocation WEAPON_ID =
-            new ResourceLocation("eeeabsmobs", "netherworld_katana");
+            ResourceLocation.fromNamespaceAndPath("eeeabsmobs", "netherworld_katana");
     private static final ScopedValueStack<Attack> ACTIVE = new ScopedValueStack<>();
 
     private NetherworldKatanaAttackContext() {

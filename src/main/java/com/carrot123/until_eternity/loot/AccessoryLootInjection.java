@@ -1,7 +1,6 @@
 package com.carrot123.until_eternity.loot;
 
-import com.carrot123.until_eternity.until_eternity;
-import java.util.Set;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootTableReference;
@@ -11,8 +10,10 @@ import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.Set;
+
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class AccessoryLootInjection {
@@ -20,37 +21,37 @@ public final class AccessoryLootInjection {
     private static final float INJECTION_CHANCE = 0.75F;
 
     private static final ResourceLocation ACCESSORY_LOOT_TABLE =
-            new ResourceLocation(
-                    until_eternity.MODID,
+            ResourceLocation.fromNamespaceAndPath(
+                    UntilEternity.MODID,
                     "chests/accessory_cache"
             );
 
     private static final Set<ResourceLocation> TARGET_TABLES = Set.of(
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/simple_dungeon"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/abandoned_mineshaft"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/ancient_city"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/ancient_city_ice_box"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/stronghold_corridor"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/stronghold_crossing"
             ),
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "minecraft",
                     "chests/stronghold_library"
             )

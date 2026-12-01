@@ -1,12 +1,7 @@
 package com.carrot123.until_eternity.event;
 
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffUpgradeBonuses;
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffUpgradeHelper;
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffUpgradeModifierIds;
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffAffix;
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffAffixHelper;
-import com.carrot123.until_eternity.compat.ironsspellbooks.StaffAffixModifierIds;
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
+import com.carrot123.until_eternity.compat.ironsspellbooks.*;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -15,7 +10,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class StaffUpgradeAttributeHandler {
     private StaffUpgradeAttributeHandler() {

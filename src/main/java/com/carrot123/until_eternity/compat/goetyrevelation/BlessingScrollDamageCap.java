@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.compat.goetyrevelation;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -21,13 +21,13 @@ public final class BlessingScrollDamageCap {
     public static final double BLUEPRINT_CAP = 6.0D;
 
     public static final ResourceLocation BLESSING_SCROLL =
-            new ResourceLocation("goety_revelation", "blessing_scroll");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "blessing_scroll");
     public static final ResourceLocation DRAGONSKIN =
-            new ResourceLocation("irons_spellbooks", "dragonskin");
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "dragonskin");
     public static final ResourceLocation SHROUDED_BLUEPRINT =
-            new ResourceLocation("goety", "shrouded_blueprint");
+            ResourceLocation.fromNamespaceAndPath("goety", "shrouded_blueprint");
     public static final ResourceLocation UNHOLY_BLOOD =
-            new ResourceLocation("goety", "unholy_blood");
+            ResourceLocation.fromNamespaceAndPath("goety", "unholy_blood");
 
     private BlessingScrollDamageCap() {
     }

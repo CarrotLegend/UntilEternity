@@ -1,13 +1,8 @@
 package com.carrot123.until_eternity.event;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.UUID;
-
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.eternalcareer.ChefRank;
 import com.carrot123.until_eternity.compat.eternalcareer.ChefRankHelper;
-import com.carrot123.until_eternity.until_eternity;
-
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -20,8 +15,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.UUID;
+
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class ChefRankAttributeHandler {

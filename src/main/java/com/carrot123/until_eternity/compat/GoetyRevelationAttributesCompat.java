@@ -16,23 +16,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class GoetyRevelationAttributesCompat {
     public static final ResourceLocation DAMAGE_RESISTANCE =
-            new ResourceLocation("goety_revelation", "resistance");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "resistance");
     public static final ResourceLocation ARMOR_PENETRATION =
-            new ResourceLocation("goety_revelation", "armor_penetration");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "armor_penetration");
     public static final ResourceLocation ENCHANTMENT_PIERCING =
-            new ResourceLocation("goety_revelation", "enchantment_piercing");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "enchantment_piercing");
     public static final ResourceLocation SPELL_COOLDOWN =
-            new ResourceLocation("goety_revelation", "spell_cooldown");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "spell_cooldown");
     public static final ResourceLocation CAST_DURATION =
-            new ResourceLocation("goety_revelation", "cast_duration");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "cast_duration");
     public static final ResourceLocation SPELL_POWER =
-            new ResourceLocation("goety_revelation", "spell_power");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "spell_power");
     public static final ResourceLocation SPELL_POWER_MULTIPLIER =
-            new ResourceLocation("goety_revelation", "spell_power_multiplier");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "spell_power_multiplier");
     public static final ResourceLocation SOUL_DECREASE_REDUCTION =
-            new ResourceLocation("goety_revelation", "soul_decrease_reduction");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "soul_decrease_reduction");
     public static final ResourceLocation SOUL_INCREASE_EFFICIENCY =
-            new ResourceLocation("goety_revelation", "soul_increase_efficiency");
+            ResourceLocation.fromNamespaceAndPath("goety_revelation", "soul_increase_efficiency");
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Attribute> CACHE = new HashMap<>();

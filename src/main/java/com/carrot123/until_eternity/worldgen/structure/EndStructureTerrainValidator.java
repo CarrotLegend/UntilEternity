@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 final class EndStructureTerrainValidator {
     private static final ResourceLocation MINING_POOL =
-            new ResourceLocation("until_eternity", "end_mining_center/start_pool");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "end_mining_center/start_pool");
 
     private EndStructureTerrainValidator() {
     }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -25,17 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Mixin(value = SmithingTransformRecipe.class, remap = false)
+@Mixin(value = SmithingTransformRecipe.class)
 public abstract class AquamiraeSmithingCompatMixin {
-
-    @Inject(
-            method = {
-                    "assemble(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;",
-                    "m_5874_(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;"
-            },
-            at = @At("RETURN"),
-            remap = false
-    )
+    @Inject(method = "assemble", at = @At("RETURN"))
     private void untilEternity$fixAquamiraeTreasureArmor(
             Container container,
             RegistryAccess registryAccess,
@@ -149,9 +142,8 @@ public abstract class AquamiraeSmithingCompatMixin {
         );
     }
 
-    private static boolean untilEternity$isAquamiraeTreasureArmor(
-            ItemStack stack
-    ) {
+    @Unique
+    private static boolean untilEternity$isAquamiraeTreasureArmor(ItemStack stack) {
         Item item = stack.getItem();
 
         if (!untilEternity$isTreasureBaseItem(item)) {
@@ -196,9 +188,8 @@ public abstract class AquamiraeSmithingCompatMixin {
         return hasBaseArmor && hasBaseBonus;
     }
 
-    private static boolean untilEternity$isTreasureBaseItem(
-            Item item
-    ) {
+    @Unique
+    private static boolean untilEternity$isTreasureBaseItem(Item item) {
         return item == Items.IRON_HELMET
                 || item == Items.IRON_CHESTPLATE
                 || item == Items.IRON_LEGGINGS
@@ -213,6 +204,5 @@ public abstract class AquamiraeSmithingCompatMixin {
             EquipmentSlot slot,
             Attribute attribute,
             AttributeModifier modifier
-    ) {
-    }
+    ) {}
 }

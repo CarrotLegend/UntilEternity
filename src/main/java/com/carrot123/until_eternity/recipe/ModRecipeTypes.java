@@ -1,7 +1,7 @@
 
 package com.carrot123.until_eternity.recipe;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -13,7 +13,7 @@ public final class ModRecipeTypes {
     private static final DeferredRegister<RecipeType<?>> TYPES =
             DeferredRegister.create(
                     ForgeRegistries.RECIPE_TYPES,
-                    until_eternity.MODID
+                    UntilEternity.MODID
             );
 
     public static final RegistryObject<RecipeType<EndCraftingRecipe>>
@@ -23,7 +23,7 @@ public final class ModRecipeTypes {
                     () -> new RecipeType<EndCraftingRecipe>() {
                         @Override
                         public String toString() {
-                            return until_eternity.MODID + ":end_crafting";
+                            return UntilEternity.MODID + ":end_crafting";
                         }
                     }
             );
@@ -35,7 +35,7 @@ public final class ModRecipeTypes {
                     () -> new RecipeType<StormAltarRecipe>() {
                         @Override
                         public String toString() {
-                            return until_eternity.MODID + ":storm_altar";
+                            return UntilEternity.MODID + ":storm_altar";
                         }
                     }
             );
@@ -47,7 +47,7 @@ public final class ModRecipeTypes {
                     () -> new RecipeType<ChefRankAnvilRecipe>() {
                         @Override
                         public String toString() {
-                            return until_eternity.MODID + ":chef_rank_anvil";
+                            return UntilEternity.MODID + ":chef_rank_anvil";
                         }
                     }
             );

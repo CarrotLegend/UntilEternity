@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.critical;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.obscuria.obscureapi.registry.ObscureAPIAttributes;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.confluence.terra_curio.misc.ModAttributes;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class UnifiedCriticalHitHandler {
     static final float DEFAULT_CRITICAL_DAMAGE = 2.0F;

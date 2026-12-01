@@ -27,14 +27,14 @@ public final class HeadChefGlovesItem extends BaseModCurioItem {
     public static final TagKey<Item> KNIVES =
             TagKey.create(
                     Registries.ITEM,
-                    new ResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(
                             "farmersdelight",
                             "tools/knives"
                     )
             );
 
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "until_eternity",
                     "head_chef_gloves"
             );

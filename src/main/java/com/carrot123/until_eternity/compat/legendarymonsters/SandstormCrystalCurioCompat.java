@@ -19,7 +19,7 @@ import java.util.UUID;
 
 public final class SandstormCrystalCurioCompat {
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "legendary_monsters",
                     "crystal_of_sandstorm"
             );

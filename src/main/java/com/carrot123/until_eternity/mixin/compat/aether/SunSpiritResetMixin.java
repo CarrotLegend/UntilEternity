@@ -32,142 +32,87 @@ import java.util.List;
 import java.util.UUID;
 
 @Pseudo
-@Mixin(
-        targets = "com.aetherteam.aether.entity.monster.dungeon.boss.SunSpirit",
-        remap = false
-)
+@Mixin(targets = "com.aetherteam.aether.entity.monster.dungeon.boss.SunSpirit", remap = false)
 public abstract class SunSpiritResetMixin extends PathfinderMob {
+    @Unique
+    private static final int UNTIL_ETERNITY_SUN_FIREBALL_INTERVAL = 60;
 
     @Unique
-    private static final int UNTIL_ETERNITY_SUN_FIREBALL_INTERVAL =
-            60;
+    private static final int UNTIL_ETERNITY_IGNIS_FIREBALL_INTERVAL = 200;
 
     @Unique
-    private static final int UNTIL_ETERNITY_IGNIS_FIREBALL_INTERVAL =
-            200;
+    private static final int UNTIL_ETERNITY_MINION_INTERVAL = 400;
 
     @Unique
-    private static final int UNTIL_ETERNITY_MINION_INTERVAL =
-            400;
+    private static final int UNTIL_ETERNITY_RADIAL_INTERVAL = 200;
 
     @Unique
-    private static final int UNTIL_ETERNITY_RADIAL_INTERVAL =
-            200;
+    private static final int UNTIL_ETERNITY_RADIAL_WAVES = 4;
 
     @Unique
-    private static final int UNTIL_ETERNITY_RADIAL_WAVES =
-            4;
+    private static final int UNTIL_ETERNITY_RADIAL_WAVE_DELAY = 4;
 
     @Unique
-    private static final int UNTIL_ETERNITY_RADIAL_WAVE_DELAY =
-            4;
+    private static final double UNTIL_ETERNITY_BASE_MAX_HEALTH = 400.0D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_BASE_MAX_HEALTH =
-            400.0D;
+    private static final double UNTIL_ETERNITY_BASE_MOVEMENT_SPEED = 0.23D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_BASE_MOVEMENT_SPEED =
-            0.23D;
+    private static final double UNTIL_ETERNITY_ACTUAL_MOVE_SPEED = 0.08D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_ACTUAL_MOVE_SPEED =
-            0.08D;
+    private static final double UNTIL_ETERNITY_DESIRED_DISTANCE = 4.0D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_DESIRED_DISTANCE =
-            4.0D;
+    private static final double UNTIL_ETERNITY_DISTANCE_MARGIN = 0.5D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_DISTANCE_MARGIN =
-            0.5D;
+    private static final double UNTIL_ETERNITY_TARGET_RANGE = 64.0D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_TARGET_RANGE =
-            64.0D;
+    private static final double UNTIL_ETERNITY_ARMOR = 5.0D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_ARMOR =
-            5.0D;
+    private static final double UNTIL_ETERNITY_ATTACK_DAMAGE = 6.0D;
 
     @Unique
-    private static final double UNTIL_ETERNITY_ATTACK_DAMAGE =
-            6.0D;
+    private static final int UNTIL_ETERNITY_CONTACT_FIRE_SECONDS = 5;
 
     @Unique
-    private static final int UNTIL_ETERNITY_CONTACT_FIRE_SECONDS =
-            5;
+    private static final double UNTIL_ETERNITY_FIRE_CRYSTAL_SPEED = 0.5D;
+    @Unique
+    private static final float UNTIL_ETERNITY_DAMAGE_REDUCTION = 0.50F;
 
     @Unique
-    private static final double UNTIL_ETERNITY_FIRE_CRYSTAL_SPEED =
-            0.5D;
-    @Unique
-    private static final float UNTIL_ETERNITY_DAMAGE_REDUCTION =
-            0.50F;
+    private static final float UNTIL_ETERNITY_DAMAGE_IMMUNITY_CHANCE = 0.13F;
 
     @Unique
-    private static final float UNTIL_ETERNITY_DAMAGE_IMMUNITY_CHANCE =
-            0.13F;
+    private static final String UNTIL_ETERNITY_MINION_OWNER = "until_eternity:sun_spirit_owner";
 
     @Unique
-    private static final String UNTIL_ETERNITY_MINION_OWNER =
-            "until_eternity:sun_spirit_owner";
+    private static final String UNTIL_ETERNITY_RADIAL_FIREBALL = "until_eternity:sun_spirit_radial_fireball";
 
     @Unique
-    private static final String UNTIL_ETERNITY_RADIAL_FIREBALL =
-            "until_eternity:sun_spirit_radial_fireball";
+    private static final String UNTIL_ETERNITY_INITIALIZED = "until_eternity:sun_spirit_initialized_v2";
 
     @Unique
-    private static final String UNTIL_ETERNITY_INITIALIZED =
-            "until_eternity:sun_spirit_initialized_v2";
+    private static final String UNTIL_ETERNITY_SUN_SPIRIT_IGNIS_FIREBALL = "until_eternity:sun_spirit_ignis_fireball";
 
     @Unique
-    private static final String UNTIL_ETERNITY_SUN_SPIRIT_IGNIS_FIREBALL =
-            "until_eternity:sun_spirit_ignis_fireball";
+    private static final ResourceLocation UNTIL_ETERNITY_FIRE_CRYSTAL_ID = ResourceLocation.fromNamespaceAndPath("aether", "fire_crystal");
 
     @Unique
-    private static final ResourceLocation UNTIL_ETERNITY_FIRE_CRYSTAL_ID =
-            new ResourceLocation(
-                    "aether",
-                    "fire_crystal"
-            );
+    private static final ResourceLocation UNTIL_ETERNITY_FIRE_MINION_ID = ResourceLocation.fromNamespaceAndPath("aether", "fire_minion");
 
     @Unique
-    private static final ResourceLocation UNTIL_ETERNITY_FIRE_MINION_ID =
-            new ResourceLocation(
-                    "aether",
-                    "fire_minion"
-            );
+    private static final TagKey<DamageType> UNTIL_ETERNITY_IS_ICE = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("forge", "is_ice"));
 
     @Unique
-    private static final TagKey<DamageType> UNTIL_ETERNITY_IS_ICE =
-            TagKey.create(
-                    Registries.DAMAGE_TYPE,
-                    new ResourceLocation(
-                            "forge",
-                            "is_ice"
-                    )
-            );
+    private static final TagKey<DamageType> UNTIL_ETERNITY_COMMON_IS_ICE = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("c", "is_ice"));
 
     @Unique
-    private static final TagKey<DamageType> UNTIL_ETERNITY_COMMON_IS_ICE =
-            TagKey.create(
-                    Registries.DAMAGE_TYPE,
-                    new ResourceLocation(
-                            "c",
-                            "is_ice"
-                    )
-            );
-
-    @Unique
-    private static final TagKey<DamageType> UNTIL_ETERNITY_AETHER_IS_COLD =
-            TagKey.create(
-                    Registries.DAMAGE_TYPE,
-                    new ResourceLocation(
-                            "aether",
-                            "is_cold"
-                    )
-            );
+    private static final TagKey<DamageType> UNTIL_ETERNITY_AETHER_IS_COLD = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("aether", "is_cold"));
 
     @Unique
     private int untilEternity$sunFireballCooldown;

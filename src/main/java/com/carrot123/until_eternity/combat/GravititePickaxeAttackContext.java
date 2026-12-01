@@ -12,8 +12,8 @@ import java.util.function.Supplier;
 
 /** Authenticates a real Player.attack call; a player-attributed /damage is insufficient. */
 public final class GravititePickaxeAttackContext {
-    private static final ResourceLocation PICKAXE = new ResourceLocation("aether", "gravitite_pickaxe");
-    private static final ResourceLocation SLIDER = new ResourceLocation("aether", "slider");
+    private static final ResourceLocation PICKAXE = ResourceLocation.fromNamespaceAndPath("aether", "gravitite_pickaxe");
+    private static final ResourceLocation SLIDER = ResourceLocation.fromNamespaceAndPath("aether", "slider");
     private static final ScopedValueStack<Attack> ACTIVE = new ScopedValueStack<>();
 
     private GravititePickaxeAttackContext() {

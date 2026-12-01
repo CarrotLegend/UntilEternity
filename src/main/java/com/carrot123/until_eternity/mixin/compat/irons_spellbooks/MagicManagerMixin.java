@@ -14,23 +14,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = MagicManager.class, remap = false)
 public abstract class MagicManagerMixin {
     @Dynamic("Synthetic lambda in Iron's Spells 1.20.1-3.15.6")
-    @Redirect(
-            method = "lambda$tick$0"
-                    + "(ZLnet/minecraft/world/entity/player/Player;)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lio/redspace/ironsspellbooks/api/spells/"
-                            + "AbstractSpell;getManaCost(I)I"
-            ),
-            remap = false,
-            require = 1
-    )
-    private int untilEternity$usePlenitudeForContinuousCast(
-            AbstractSpell spell,
-            int spellLevel,
-            boolean doManaRegen,
-            Player player
-    ) {
+    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Lio/redspace/ironsspellbooks/api/spells/AbstractSpell;getManaCost(I)I", remap = false), remap = false)
+    private int untilEternity$usePlenitudeForContinuousCast(AbstractSpell spell, int spellLevel, boolean doManaRegen, Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return spell.getManaCost(spellLevel);
         }

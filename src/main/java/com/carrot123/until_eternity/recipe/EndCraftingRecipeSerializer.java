@@ -16,12 +16,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public final class EndCraftingRecipeSerializer implements RecipeSerializer<EndCraftingRecipe> {
     @Override
@@ -98,7 +93,7 @@ public final class EndCraftingRecipeSerializer implements RecipeSerializer<EndCr
     private static int lastNonSpace(String row) { for (int i=row.length()-1;i>=0;i--) if (row.charAt(i)!=' ') return i; return -1; }
 
     private static ItemStack parseResult(JsonObject json) {
-        ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(json, "item"));
+        ResourceLocation itemId = ResourceLocation.parse(GsonHelper.getAsString(json, "item"));
         Item item = BuiltInRegistries.ITEM.getOptional(itemId)
                 .orElseThrow(() -> new JsonParseException("Unknown result item " + itemId));
         int count = GsonHelper.getAsInt(json, "count", 1);

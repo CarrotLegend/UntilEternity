@@ -1,23 +1,13 @@
 package com.carrot123.until_eternity.tarot;
 
 import com.Polarice3.Goety.utils.OwnedDamageSource;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
 import com.carrot123.until_eternity.compat.PuffishAttributesCompat;
 import com.carrot123.until_eternity.event.PlayerDamageAttackerResolver;
 import com.carrot123.until_eternity.registry.ModAttributes;
 import com.carrot123.until_eternity.registry.ModMobEffects;
-import com.carrot123.until_eternity.until_eternity;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +32,12 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID,
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TarotSetEffectManager {
     private static final String IRON_WRIST_READY =
@@ -214,10 +209,10 @@ public final class TarotSetEffectManager {
             AttributeModifier.Operation operation,
             Predicate<ServerPlayer> condition
     ) {
-        String salt = until_eternity.MODID + ":tarot/" + set + "/" + key;
+        String salt = UntilEternity.MODID + ":tarot/" + set + "/" + key;
 
         return new ModifierSpec(
-                new ResourceLocation(until_eternity.MODID, set),
+                ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, set),
                 salt,
                 UUID.nameUUIDFromBytes(salt.getBytes(StandardCharsets.UTF_8)),
                 attribute,

@@ -1,11 +1,10 @@
 package com.carrot123.until_eternity.worldgen;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.worldgen.feature.ChaosTreeFeature;
 import com.carrot123.until_eternity.worldgen.feature.ConfigurableStructureTemplateFeature;
 import com.carrot123.until_eternity.worldgen.feature.StructureTemplateFeature;
 import com.carrot123.until_eternity.worldgen.feature.StructureTemplateFeatureConfiguration;
-
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -16,7 +15,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public class ModFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES =
-            DeferredRegister.create(ForgeRegistries.FEATURES, until_eternity.MODID);
+            DeferredRegister.create(ForgeRegistries.FEATURES, UntilEternity.MODID);
 
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> CHAOS_TREE =
             FEATURES.register("chaos_tree",
@@ -32,8 +31,8 @@ public class ModFeatures {
             FEATURES.register(
                     "statue",
                     () -> new StructureTemplateFeature(
-                            new ResourceLocation(
-                                    until_eternity.MODID,
+                            ResourceLocation.fromNamespaceAndPath(
+                                    UntilEternity.MODID,
                                     "statue"
                             )
                     )
@@ -43,8 +42,8 @@ public class ModFeatures {
             FEATURES.register(
                     "broken_statue",
                     () -> new StructureTemplateFeature(
-                            new ResourceLocation(
-                                    until_eternity.MODID,
+                            ResourceLocation.fromNamespaceAndPath(
+                                    UntilEternity.MODID,
                                     "broken_statue"
                             )
                     )
