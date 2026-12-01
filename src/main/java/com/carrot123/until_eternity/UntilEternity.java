@@ -29,8 +29,10 @@ import com.carrot123.until_eternity.worldgen.structure.ModStructureTypes;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -39,6 +41,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,6 +76,13 @@ public class UntilEternity {
         RevelationFixAbsoluteDamageBootstrap.registerIfLoaded();
         EnigmaticLegacyCompat.registerIfLoaded();
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        if (!FMLEnvironment.production) {
+            MinecraftForge.EVENT_BUS.addListener((LivingDamageEvent event) -> {
+                if (event.getEntity() instanceof ServerPlayer) {
+                    event.setAmount(0.0001F);
+                }
+            });
+        }
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

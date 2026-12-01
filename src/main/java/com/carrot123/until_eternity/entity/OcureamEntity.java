@@ -10,6 +10,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +33,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import org.joml.Vector3f;
+import org.mesdag.particlestorm.data.molang.MolangExp;
+import org.mesdag.particlestorm.network.EmitterCreationPacketS2C;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -45,9 +49,13 @@ import java.util.*;
 public class OcureamEntity extends Monster implements GeoEntity {
     /** Invisible style marker so the client can recognise this boss's bar and draw the custom texture. */
     public static final String BOSS_BAR_MARKER = "until_eternity:ocuream";
-    /** Debug switch: stand still and loop attack5 forever. */
-    public static final boolean ALWAYS_PLAY_ATTACK5 = false;
-    private static final RawAnimation ATTACK5_LOOP_ANIMATION = RawAnimation.begin().thenLoop("attack5");
+    /** Debug switch: stand still and loop attack6 forever. */
+    public static final boolean ALWAYS_PLAY_ATTACK6 = false;
+    private static final RawAnimation ATTACK6_LOOP_ANIMATION = RawAnimation.begin().thenLoop("attack6");
+    /** Current attack6 clip length (2.6 s) in ticks, used to line the debug rain up with the loop. */
+    private static final int ATTACK6_LOOP_TICKS = 52;
+    /** attack6 impact is at 1.375 s; the first integer server tick before that is 27. */
+    private static final int SKYFALL_RAIN_TICK = 27;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String DEATH_ANIMATION = "death";
     private static final int HURT_COOLDOWN = 30;
@@ -76,8 +84,32 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private static final double DASH_HIT_RADIUS = 0.9D;
     private static final int GREAT_SPIN_FIRST_HIT_TICK = 12;
     private static final int GREAT_SPIN_LAST_HIT_TICK = 25;
-    private static final int SKYFALL_FIRST_HIT_TICK = 25;
-    private static final int SKYFALL_LAST_HIT_TICK = 27;
+    /** The attack5 clip brings the spear down right after the sweep; hit at that moment, not 1.9 s. */
+    private static final int GREAT_SPIN_FINAL_FIRST_TICK = 26;
+    private static final int GREAT_SPIN_FINAL_LAST_TICK = 30;
+    /** Final chop: a forward fan, 120 degrees wide and 8 blocks deep. */
+    private static final double GREAT_SPIN_FINAL_RADIUS = 8.0D;
+    private static final double GREAT_SPIN_FINAL_ANGLE = 120.0D;
+    /**
+     * Falling-halberd rain: 2 launches per tick for 2 s (the original ji1 effect spawned 40/s for
+     * 2 s inside a 3-block sphere). Each launch is one client particle; the server keeps its landing
+     * point and applies the real hit there.
+     */
+    private static final int FALLING_JI_PER_TICK = 2;
+    private static final int FALLING_JI_RAIN_TICKS = 40;
+    private static final int FALLING_JI_FALL_TICKS = 10;
+    private static final double FALLING_JI_HIT_RADIUS = 4.0D;
+    /** The original ji1 particles spread up to 40 blocks out from the boss. */
+    private static final double FALLING_JI_SPREAD = 40.0D;
+    private static final ResourceLocation JI1_EFFECT =
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "ji1");
+    /**
+     * attack6's existing round particle is keyed at 1.25 s (tick 25) and expands to a ~7-9 block
+     * billboard, so the landing AoE uses that same 4.5-block radius at the same tick. No extra
+     * particle is spawned; the animation already plays it.
+     */
+    private static final int SKYFALL_LANDING_TICK = 25;
+    private static final double SKYFALL_LANDING_RADIUS = 4.5D;
 
     private static final AttributeModifier FIRST_PHASE_SPECIAL_DAMAGE = new AttributeModifier(
             UUID.fromString("e74d5615-116e-4e63-bf37-e622b9aac6b8"), "Ocuream special attack",
@@ -109,7 +141,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
         GROUND_SLAM("attack3", 34, true),
         DASH("attack4", 42, true),
         GREAT_SPIN("attack5", 66, true),
-        SKYFALL("attack6", 52, true);
+        SKYFALL("attack6", 80, true);
 
         private final String animation;
         private final int duration;
@@ -154,9 +186,16 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private boolean deathFinished;
     private int deathTicks;
     private DamageSource deathSource;
-    private boolean loopingAttack5;
+    private boolean loopingAttack6;
+    private int debugAttackTimer;
+    private int fallingJiRainTicks;
+    private final List<FallingJi> fallingJis = new ArrayList<>();
     private final ServerBossEvent bossBar = new ServerBossEvent(
             bossBarName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+
+    /** One scheduled falling halberd: where it will hit and when. */
+    private record FallingJi(Vec3 pos, int landTick) {
+    }
 
     public OcureamEntity(EntityType<? extends OcureamEntity> type, Level level) {
         super(type, level);
@@ -264,20 +303,31 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 }
             }
             if (!dying) {
-                if (ALWAYS_PLAY_ATTACK5) {
-                    if (!loopingAttack5) {
-                        loopingAttack5 = true;
+                if (ALWAYS_PLAY_ATTACK6) {
+                    if (!loopingAttack6) {
+                        loopingAttack6 = true;
                         if (attack != null) {
                             clearAttack();
                         }
                         entityData.set(ATTACK_YAW, getYRot());
                         entityData.set(ATTACKING, true);
+                        debugAttackTimer = 0;
+                    } else {
+                        debugAttackTimer++;
                     }
+                    if (debugAttackTimer % ATTACK6_LOOP_TICKS == SKYFALL_RAIN_TICK) {
+                        startFallingJiRain();
+                    }
+                    if (debugAttackTimer % ATTACK6_LOOP_TICKS == SKYFALL_LANDING_TICK) {
+                        skyfallLanding();
+                    }
+                    entityData.set(ATTACKING, true);
                     getNavigation().stop();
-                } else if (loopingAttack5) {
-                    loopingAttack5 = false;
+                } else if (loopingAttack6) {
+                    loopingAttack6 = false;
                     entityData.set(ATTACKING, false);
                 }
+                tickFallingJis();
                 bossBar.setName(bossBarName());
                 bossBar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
             }
@@ -371,6 +421,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
             if (isInvulnerableNow()) {
                 return;
             }
+            amount = Math.min(amount, 60000);
             amount *= isSecondPhase() ? 0.1F : 0.25F;
         }
         super.actuallyHurt(source, amount);
@@ -499,10 +550,6 @@ public class OcureamEntity extends Monster implements GeoEntity {
             getNavigation().stop();
             return;
         }
-        if (ALWAYS_PLAY_ATTACK5) {
-            getNavigation().stop();
-            return;
-        }
         if (attack == null) {
             return;
         }
@@ -526,6 +573,8 @@ public class OcureamEntity extends Monster implements GeoEntity {
         attack = null;
         attackTick = 0;
         struckTargets.clear();
+        fallingJis.clear();
+        fallingJiRainTicks = 0;
         recoveryTicks = 10;
         entityData.set(ATTACKING, false);
         entityData.set(DASHING, false);
@@ -578,10 +627,20 @@ public class OcureamEntity extends Monster implements GeoEntity {
                         }
                     }
                 }
+                if (attackTick >= GREAT_SPIN_FINAL_FIRST_TICK && attackTick <= GREAT_SPIN_FINAL_LAST_TICK) {
+                    // 收尾竖劈：横扫结束后枪尖向前下方落下，沿正前方做一次独立判定。
+                    if (attackTick == GREAT_SPIN_FINAL_FIRST_TICK) {
+                        struckTargets.clear();
+                    }
+                    strikeInSector(GREAT_SPIN_FINAL_RADIUS, GREAT_SPIN_FINAL_ANGLE);
+                }
             }
             case SKYFALL -> {
-                if (attackTick >= SKYFALL_FIRST_HIT_TICK && attackTick <= SKYFALL_LAST_HIT_TICK) {
-                    strikeAround(SKYFALL_RADIUS);
+                if (attackTick == SKYFALL_RAIN_TICK) {
+                    startFallingJiRain();
+                }
+                if (attackTick == SKYFALL_LANDING_TICK) {
+                    skyfallLanding();
                 }
             }
         }
@@ -605,6 +664,37 @@ public class OcureamEntity extends Monster implements GeoEntity {
         }
     }
 
+    /** Hits everything inside a forward fan (GREAT_SPIN final chop). */
+    private void strikeInSector(double radius, double angleDegrees) {
+        Vec3 forward = Vec3.directionFromRotation(0.0F, attackYaw);
+        double minDot = Math.cos(angleDegrees * 0.5D * Mth.DEG_TO_RAD);
+        AABB search = new AABB(getX() - radius, getY() - 1.0D, getZ() - radius,
+                getX() + radius, getY() + getBbHeight(), getZ() + radius);
+        for (LivingEntity hit : level().getEntitiesOfClass(LivingEntity.class, search, this::canHit)) {
+            if (attack == null || !isAlive()) {
+                return;
+            }
+            Vec3 to = hit.position().subtract(position());
+            double horizontal = Math.sqrt(to.x * to.x + to.z * to.z);
+            if (horizontal > radius) {
+                continue;
+            }
+            if (horizontal < 1.0E-4D) {
+                if (struckTargets.add(hit.getUUID())) {
+                    hit.invulnerableTime = 0;
+                    strike(hit);
+                }
+                continue;
+            }
+            double dot = (to.x * forward.x + to.z * forward.z) / horizontal;
+            if (dot >= minDot && struckTargets.add(hit.getUUID())) {
+                // The chop is its own hit; do not let the sweep's i-frames swallow it.
+                hit.invulnerableTime = 0;
+                strike(hit);
+            }
+        }
+    }
+
     /** Hits everything around the boss (SPIN / JUMP_SLASH / GROUND_SLAM / GREAT_SPIN). */
     private void strikeAround(double radius) {
         strikeAround(position(), radius);
@@ -616,6 +706,69 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 center.x + radius, getY() + getBbHeight(), center.z + radius);
         for (LivingEntity hit : level().getEntitiesOfClass(LivingEntity.class, search, this::canHit)) {
             if (attack == null || !isAlive()) {
+                return;
+            }
+            AABB box = hit.getBoundingBox();
+            double dx = center.x - Mth.clamp(center.x, box.minX, box.maxX);
+            double dz = center.z - Mth.clamp(center.z, box.minZ, box.maxZ);
+            if (dx * dx + dz * dz <= radius * radius && struckTargets.add(hit.getUUID())) {
+                strike(hit);
+            }
+        }
+    }
+
+    /** Starts the 2 s halberd rain; launches and damage are spread over the following ticks. */
+    private void startFallingJiRain() {
+        fallingJiRainTicks = FALLING_JI_RAIN_TICKS;
+        fallingJis.clear();
+        struckTargets.clear();
+    }
+
+    private void launchFallingJi() {
+        if (level().isClientSide) {
+            return;
+        }
+        double angle = random.nextDouble() * Math.PI * 2.0D;
+        double distance = Math.sqrt(random.nextDouble()) * FALLING_JI_SPREAD;
+        Vec3 pos = position().add(Math.cos(angle) * distance, 0.0D, Math.sin(angle) * distance);
+        fallingJis.add(new FallingJi(pos, tickCount + FALLING_JI_FALL_TICKS));
+        EmitterCreationPacketS2C.sendToAll(JI1_EFFECT,
+                new Vector3f((float) pos.x, (float) pos.y, (float) pos.z),
+                MolangExp.EMPTY, null);
+    }
+
+    private void tickFallingJis() {
+        if (fallingJiRainTicks > 0) {
+            for (int i = 0; i < FALLING_JI_PER_TICK; i++) {
+                launchFallingJi();
+            }
+            fallingJiRainTicks--;
+        }
+        if (fallingJis.isEmpty()) {
+            return;
+        }
+        Iterator<FallingJi> iterator = fallingJis.iterator();
+        while (iterator.hasNext()) {
+            FallingJi ji = iterator.next();
+            if (tickCount >= ji.landTick()) {
+                iterator.remove();
+                damageAround(ji.pos(), FALLING_JI_HIT_RADIUS);
+            }
+        }
+    }
+
+    /** attack6 landing: one AoE hit matching the range of the animation's existing round particle. */
+    private void skyfallLanding() {
+        struckTargets.clear();
+        damageAround(position(), SKYFALL_LANDING_RADIUS);
+    }
+
+    /** Damage at a recorded landing point; independent of the currently running attack. */
+    private void damageAround(Vec3 center, double radius) {
+        AABB search = new AABB(center.x - radius, getY() - 1.0D, center.z - radius,
+                center.x + radius, getY() + getBbHeight(), center.z + radius);
+        for (LivingEntity hit : level().getEntitiesOfClass(LivingEntity.class, search, this::canHit)) {
+            if (!isAlive()) {
                 return;
             }
             AABB box = hit.getBoundingBox();
@@ -709,7 +862,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
         @Override
         public void tick() {
-            if (dying || ALWAYS_PLAY_ATTACK5) {
+            if (dying || ALWAYS_PLAY_ATTACK6) {
                 getNavigation().stop();
                 return;
             }
@@ -732,7 +885,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
         @Override
         protected void checkAndPerformAttack(LivingEntity target, double distanceSqr) {
-            if (dying || ALWAYS_PLAY_ATTACK5 || attack != null || recoveryTicks > 0
+            if (dying || ALWAYS_PLAY_ATTACK6 || attack != null || recoveryTicks > 0
                     || distanceSqr > attackReachSqr(target)
                     || !target.isAlive() || !canAttack(target) || !getSensing().hasLineOfSight(target)) {
                 return;
@@ -754,10 +907,10 @@ public class OcureamEntity extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<OcureamEntity> controller = new AnimationController<>(this, ATTACK_CONTROLLER, 0, state -> {
-            if (ALWAYS_PLAY_ATTACK5) {
+            if (ALWAYS_PLAY_ATTACK6) {
                 // Driven from the state handler instead of a trigger packet so it also plays on
                 // entities that no player was tracking when they were first ticked.
-                return state.setAndContinue(ATTACK5_LOOP_ANIMATION);
+                return state.setAndContinue(ATTACK6_LOOP_ANIMATION);
             }
             return PlayState.STOP;
         });

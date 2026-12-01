@@ -4063,12 +4063,9 @@
 					"effect": "until_eternity:round",
 					"locator": "locator2"
 				},
-				"1.2917": {
+				"1.26": {
 					"effect": "until_eternity:round1",
 					"locator": "locator2"
-				},
-				"1.375": {
-					"effect": "until_eternity:ji1"
 				}
 			}
 		},

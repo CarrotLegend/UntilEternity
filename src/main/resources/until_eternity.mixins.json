@@ -76,6 +76,7 @@
         "compat.irons_spellbooks.MagicManagerMixin",
         "compat.irons_spellbooks.ServerPlayerEventsMixin",
         "compat.irons_spellbooks.TeleportationAmuletItemMixin",
+        "compat.legendarymonsters.ChoruslingAttackGoalMixin",
         "compat.mowziesmobs.WroughtnautTrueChefsKnifeMixin",
         "compat.obscure_api.ObscureApiCriticalHitMixin",
         "compat.revelationfix.ApostleRevelationFixStateTrueChefsKnifeMixin",
