@@ -1,14 +1,14 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.ModItems;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class ReplicaGelRestrictionEvents {

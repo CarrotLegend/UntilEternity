@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ModBlocks;
-import com.carrot123.until_eternity.until_eternity;
 import com.carrot123.until_eternity.worldgen.PortalForcer;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -26,7 +26,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ChaosPortalEvents {
     private static final Map<UUID, PortalContact> CONTACTS = new HashMap<>();
 

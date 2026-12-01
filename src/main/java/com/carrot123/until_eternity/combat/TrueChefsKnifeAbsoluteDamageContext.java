@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 /** Authenticates the one real Player.attack hurt call made with the True Chef's Knife. */
 public final class TrueChefsKnifeAbsoluteDamageContext {
     public static final ResourceLocation WEAPON_ID =
-            new ResourceLocation("until_eternity", "true_chefs_knife");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "true_chefs_knife");
 
     private static final ScopedValueStack<Attack> ACTIVE = new ScopedValueStack<>();
     private static volatile Consumer<DamageSource> bypassMarker;

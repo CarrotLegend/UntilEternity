@@ -107,8 +107,7 @@ public final class TrueChefsKnifeDamageHandler {
     }
 
     private static void markBypassAll(DamageSource source) {
-        ((DamageSourceInterface) (Object) source)
-                .revelationfix$setBypassAll(true);
+        ((DamageSourceInterface) source).revelationfix$setBypassAll(true);
     }
 
     private static void lockUnCancelable(Object event) {

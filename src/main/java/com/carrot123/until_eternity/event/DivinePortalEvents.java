@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ModBlocks;
 import com.carrot123.until_eternity.item.ModItems;
-import com.carrot123.until_eternity.until_eternity;
 import com.carrot123.until_eternity.worldgen.DivinePortalShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -27,10 +27,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DivinePortalEvents {
     public static final ResourceKey<Level> DIVINE_REALM = ResourceKey.create(
-            Registries.DIMENSION, new ResourceLocation(until_eternity.MODID, "divine_realm"));
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "divine_realm"));
     private static final Map<UUID, Contact> CONTACTS = new HashMap<>();
 
     private DivinePortalEvents() {}

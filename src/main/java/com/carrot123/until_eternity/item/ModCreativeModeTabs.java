@@ -1,8 +1,7 @@
 package com.carrot123.until_eternity.item;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.registry.ModPotions;
-import com.carrot123.until_eternity.until_eternity;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -16,7 +15,7 @@ import net.minecraftforge.registries.RegistryObject;
 @SuppressWarnings("null")
 public class ModCreativeModeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
-        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, until_eternity.MODID);
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, UntilEternity.MODID);
 
     public static final RegistryObject<CreativeModeTab> UNTIL_ETERNITY_TAB =
         CREATIVE_MODE_TABS.register("until_eternity_tab", () -> CreativeModeTab.builder()

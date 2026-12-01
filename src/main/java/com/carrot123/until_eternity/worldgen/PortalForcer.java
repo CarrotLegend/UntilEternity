@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.worldgen;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ChaosPortalBlock;
 import com.carrot123.until_eternity.block.ModBlocks;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,14 +12,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Comparator;
@@ -27,7 +27,7 @@ import java.util.Optional;
 
 public class PortalForcer {
     public static final ResourceKey<Level> CHAOS_REALM =
-            ResourceKey.create(Registries.DIMENSION, new ResourceLocation(until_eternity.MODID, "chaos_realm"));
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "chaos_realm"));
 
     private static final int TICKET_RADIUS = 3;
     private static final int SEARCH_RADIUS = 128;

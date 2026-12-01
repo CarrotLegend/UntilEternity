@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.client.portal;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraftforge.api.distmarker.Dist;
@@ -9,7 +9,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, value = Dist.CLIENT)
 public final class PortalVisualClientEvents {
     private PortalVisualClientEvents() {
     }

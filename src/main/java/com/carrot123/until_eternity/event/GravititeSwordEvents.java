@@ -1,7 +1,6 @@
 package com.carrot123.until_eternity.event;
 
-import com.carrot123.until_eternity.until_eternity;
-
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -20,17 +19,17 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 @SuppressWarnings("null")
-@Mod.EventBusSubscriber(modid = until_eternity.MODID)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID)
 public final class GravititeSwordEvents {
 
     private static final ResourceLocation GRAVITITE_SWORD_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "aether",
                     "gravitite_sword"
             );
 
     private static final ResourceLocation ICE_CRYSTAL_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "aether",
                     "ice_crystal"
             );

@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.registry;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
@@ -23,7 +23,7 @@ public final class ModAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(
                     ForgeRegistries.ATTRIBUTES,
-                    until_eternity.MODID
+                    UntilEternity.MODID
             );
 
     public static final RegistryObject<Attribute> FOCUS_DAMAGE =
@@ -67,7 +67,7 @@ public final class ModAttributes {
     }
 
     @Mod.EventBusSubscriber(
-            modid = until_eternity.MODID,
+            modid = UntilEternity.MODID,
             bus = Mod.EventBusSubscriber.Bus.MOD
     )
     public static final class PlayerAttributes {

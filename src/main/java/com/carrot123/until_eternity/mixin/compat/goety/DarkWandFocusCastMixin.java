@@ -9,146 +9,45 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(value = DarkWand.class, remap = false)
 public abstract class DarkWandFocusCastMixin {
-
-    @WrapMethod(
-            method = {
-                    "onUseTick("
-                            + "Lnet/minecraft/world/level/Level;"
-                            + "Lnet/minecraft/world/entity/LivingEntity;"
-                            + "Lnet/minecraft/world/item/ItemStack;"
-                            + "I)V",
-
-                    "m_5929_("
-                            + "Lnet/minecraft/world/level/Level;"
-                            + "Lnet/minecraft/world/entity/LivingEntity;"
-                            + "Lnet/minecraft/world/item/ItemStack;"
-                            + "I)V"
-            },
-            remap = false,
-            require = 1
-    )
-    private void untilEternity$trackUseTick(
-            Level level,
-            LivingEntity caster,
-            ItemStack stack,
-            int count,
-            Operation<Void> original
-    ) {
+    @WrapMethod(method = "onUseTick", remap = true)
+    private void untilEternity$trackUseTick(Level worldIn, LivingEntity livingEntityIn, ItemStack stack, int count, Operation<Void> original) {
         ISpell spell = untilEternity$getSpell(stack);
 
         if (spell == null) {
-            original.call(
-                    level,
-                    caster,
-                    stack,
-                    count
-            );
+            original.call(worldIn, livingEntityIn, stack, count);
             return;
         }
 
-        GoetyFocusCastContext.withPlayerCast(
-                caster,
-                spell,
-                () -> original.call(
-                        level,
-                        caster,
-                        stack,
-                        count
-                )
-        );
+        GoetyFocusCastContext.withPlayerCast(livingEntityIn, spell, () -> original.call(worldIn, livingEntityIn, stack, count));
     }
 
-    @WrapMethod(
-            method = {
-                    "releaseUsing("
-                            + "Lnet/minecraft/world/item/ItemStack;"
-                            + "Lnet/minecraft/world/level/Level;"
-                            + "Lnet/minecraft/world/entity/LivingEntity;"
-                            + "I)V",
-
-                    "m_5551_("
-                            + "Lnet/minecraft/world/item/ItemStack;"
-                            + "Lnet/minecraft/world/level/Level;"
-                            + "Lnet/minecraft/world/entity/LivingEntity;"
-                            + "I)V"
-            },
-            remap = false,
-            require = 1
-    )
-    private void untilEternity$trackReleaseUsing(
-            ItemStack stack,
-            Level level,
-            LivingEntity caster,
-            int timeRemaining,
-            Operation<Void> original
-    ) {
+    @WrapMethod(method = "releaseUsing", remap = true)
+    private void untilEternity$trackReleaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTimeRemaining, Operation<Void> original) {
         ISpell spell = untilEternity$getSpell(stack);
 
         if (spell == null) {
-            original.call(
-                    stack,
-                    level,
-                    caster,
-                    timeRemaining
-            );
+            original.call(stack, level, livingEntity, useTimeRemaining);
             return;
         }
 
-        GoetyFocusCastContext.withPlayerCast(
-                caster,
-                spell,
-                () -> original.call(
-                        stack,
-                        level,
-                        caster,
-                        timeRemaining
-                )
-        );
+        GoetyFocusCastContext.withPlayerCast(livingEntity, spell, () -> original.call(stack, level, livingEntity, useTimeRemaining));
     }
 
-    @WrapMethod(
-            method =
-                    "MagicResults("
-                            + "Lnet/minecraft/world/item/ItemStack;"
-                            + "Lnet/minecraft/world/level/Level;"
-                            + "Lnet/minecraft/world/entity/LivingEntity;"
-                            + "Lcom/Polarice3/Goety/api/magic/ISpell;"
-                            + ")V",
-            remap = false,
-            require = 1
-    )
-    private void untilEternity$trackMagicResults(
-            ItemStack stack,
-            Level level,
-            LivingEntity caster,
-            ISpell spell,
-            Operation<Void> original
-    ) {
+    @WrapMethod(method = "MagicResults(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lcom/Polarice3/Goety/api/magic/ISpell;)V", remap = false)
+    private void untilEternity$trackMagicResults(ItemStack stack, Level worldIn, LivingEntity caster, ISpell spell, Operation<Void> original) {
         if (spell == null) {
-            original.call(
-                    stack,
-                    level,
-                    caster,
-                    null
-            );
+            original.call(stack, worldIn, caster, null);
             return;
         }
 
-        GoetyFocusCastContext.withPlayerCast(
-                caster,
-                spell,
-                () -> original.call(
-                        stack,
-                        level,
-                        caster,
-                        spell
-                )
-        );
+        GoetyFocusCastContext.withPlayerCast(caster, spell, () -> original.call(stack, worldIn, caster, spell));
     }
 
+    @Unique
     private ISpell untilEternity$getSpell(ItemStack stack) {
         return ((DarkWand) (Object) this).getSpell(stack);
     }

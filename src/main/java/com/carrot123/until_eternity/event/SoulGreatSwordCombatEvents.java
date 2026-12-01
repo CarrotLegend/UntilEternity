@@ -1,8 +1,8 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.legendarymonsters.BleedingChance;
 import com.carrot123.until_eternity.compat.legendarymonsters.SoulGreatSwordCompat;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID)
 public final class SoulGreatSwordCombatEvents {
     private static final Map<UUID, PendingCritical> PENDING_CRITICALS = new HashMap<>();
 

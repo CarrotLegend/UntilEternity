@@ -2,10 +2,10 @@ package com.carrot123.until_eternity.item.curio;
 
 import com.carrot123.until_eternity.compat.GoetyRevelationAttributesCompat;
 import com.carrot123.until_eternity.registry.ModAttributes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.resources.ResourceLocation;
 import top.theillusivec4.curios.api.SlotContext;
 
 import java.util.List;
@@ -16,7 +16,7 @@ public final class VoidRingItem extends BaseModCurioItem {
     static final double FOCUS_DAMAGE_AMOUNT = 0.25D;
     static final int MAX_EQUIPPED = 1;
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation("until_eternity", "void_ring");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "void_ring");
 
     public VoidRingItem() {
         super(

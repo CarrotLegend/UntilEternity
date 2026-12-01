@@ -1,10 +1,11 @@
 package com.carrot123.until_eternity.tarot;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
 
 public final class TarotSetRegistry {
     private static final List<TarotSetDefinition> DEFINITIONS = List.of(
@@ -98,8 +99,8 @@ public final class TarotSetRegistry {
     }
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(
-                until_eternity.MODID,
+        return ResourceLocation.fromNamespaceAndPath(
+                UntilEternity.MODID,
                 path
         );
     }
@@ -122,7 +123,7 @@ public final class TarotSetRegistry {
             }
 
             requirements.put(
-                    new ResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(
                             "tarotcards",
                             card.substring(1)
                     ),

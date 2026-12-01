@@ -20,7 +20,7 @@ public final class BowOfRevelationEffectEvents {
             "UntilEternityBowOfRevelation";
 
     private static final ResourceLocation BOW_OF_REVELATION =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "goety_revelation",
                     "bow_of_revelation"
             );

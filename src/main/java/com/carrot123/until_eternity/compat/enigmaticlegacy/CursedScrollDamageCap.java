@@ -26,19 +26,19 @@ public final class CursedScrollDamageCap {
     public static final double MONSTROUS_CAP = 8.0D;
 
     public static final ResourceLocation CURSED_SCROLL =
-            new ResourceLocation("enigmaticlegacy", "cursed_scroll");
+            ResourceLocation.fromNamespaceAndPath("enigmaticlegacy", "cursed_scroll");
 
     public static final ResourceLocation ABYSSAL_EGG =
-            new ResourceLocation("cataclysm", "abyssal_egg");
+            ResourceLocation.fromNamespaceAndPath("cataclysm", "abyssal_egg");
 
     public static final ResourceLocation DIVINE_SOULSHARD =
-            new ResourceLocation("irons_spellbooks", "divine_soulshard");
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "divine_soulshard");
 
     public static final ResourceLocation MONSTROUS_HORN =
-            new ResourceLocation("cataclysm", "monstrous_horn");
+            ResourceLocation.fromNamespaceAndPath("cataclysm", "monstrous_horn");
 
     public static final ResourceLocation UNHOLY_BLOOD =
-            new ResourceLocation("goety", "unholy_blood");
+            ResourceLocation.fromNamespaceAndPath("goety", "unholy_blood");
 
     private CursedScrollDamageCap() {
     }

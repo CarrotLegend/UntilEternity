@@ -13,7 +13,7 @@ import java.util.List;
 public final class DivineSoulLampItem extends BaseModCurioItem {
     static final double FOCUS_DAMAGE_AMOUNT = 0.66D;
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation("until_eternity", "divine_soul_lamp");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "divine_soul_lamp");
 
     public DivineSoulLampItem() {
         super(

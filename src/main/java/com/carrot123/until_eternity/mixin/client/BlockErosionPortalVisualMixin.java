@@ -14,33 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = BlockErosionPortal.class, remap = false)
 abstract class BlockErosionPortalVisualMixin {
-
-    @Inject(
-            method = {
-                    "entityInside(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)V",
-                    "m_7892_(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)V"
-            },
-            at = @At("HEAD"),
-            cancellable = true,
-            require = 1,
-            remap = false
-    )
-    private void untilEternity$handleImmortalPortalVisual(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Entity entity,
-            CallbackInfo callbackInfo
-    ) {
+    @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true, remap = true)
+    private void untilEternity$handleImmortalPortalVisual(BlockState state, Level level, BlockPos pos, Entity entity, CallbackInfo callbackInfo) {
         if (!entity.canChangeDimensions()) {
             callbackInfo.cancel();
             return;
         }
 
-        PortalVisualTracker.markIfLocalPlayer(
-                entity,
-                PortalVisualType.IMMORTAL
-        );
+        PortalVisualTracker.markIfLocalPlayer(entity, PortalVisualType.IMMORTAL);
 
         entity.handleInsidePortal(pos);
         callbackInfo.cancel();

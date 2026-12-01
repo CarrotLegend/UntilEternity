@@ -10,11 +10,14 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import top.theillusivec4.curios.common.capability.CurioInventoryCapability;
 
-@Mixin(targets = "top.theillusivec4.curios.common.capability.CurioInventoryCapability$CurioInventoryWrapper", remap = false)
+@Mixin(value = CurioInventoryCapability.CurioInventoryWrapper.class, remap = false)
 public abstract class CurioInventoryInvalidStackProtectionMixin {
-    @Shadow(remap = false) private NonNullList<ItemStack> invalidStacks;
-    @Shadow(remap = false) private LivingEntity wearer;
+    @Shadow(remap = false)
+    NonNullList<ItemStack> invalidStacks;
+    @Shadow(remap = false)
+    LivingEntity wearer;
 
     @Inject(method = {"loseInvalidStack", "loseInvalidStack(Lnet/minecraft/world/item/ItemStack;)V"},
             at = @At("HEAD"), cancellable = true, remap = false, require = 1)

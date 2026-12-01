@@ -26,7 +26,7 @@ import java.util.Optional;
 
 public final class DivinePortalForcer {
     private static final ResourceKey<Level> DIVINE_REALM = ResourceKey.create(
-            Registries.DIMENSION, new ResourceLocation("until_eternity", "divine_realm"));
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("until_eternity", "divine_realm"));
     private static final int EDEN_SURFACE_Y = 64;
     private static final int SEARCH_RADIUS = 128;
     private static final int CREATE_RADIUS = 8;

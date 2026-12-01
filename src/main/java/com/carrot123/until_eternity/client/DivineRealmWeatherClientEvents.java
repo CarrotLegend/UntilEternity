@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.client;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.Registries;
@@ -12,11 +12,11 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID,
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class DivineRealmWeatherClientEvents {
     private static final ResourceKey<Level> DIVINE_REALM = ResourceKey.create(
-            Registries.DIMENSION, new ResourceLocation(until_eternity.MODID, "divine_realm")
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "divine_realm")
     );
 
     private DivineRealmWeatherClientEvents() {

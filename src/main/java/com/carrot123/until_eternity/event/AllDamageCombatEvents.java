@@ -1,11 +1,11 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.combat.NetherworldKatanaAttackContext;
 import com.carrot123.until_eternity.combat.TrueChefsKnifeAbsoluteDamageContext;
 import com.carrot123.until_eternity.effect.VoidCorrosionDamageContext;
 import com.carrot123.until_eternity.registry.ModAttributes;
 import com.carrot123.until_eternity.tarot.TarotSetEffectManager;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class AllDamageCombatEvents {
     private AllDamageCombatEvents() {

@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.critical;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.github.L_Ender.cataclysm.init.ModAttribute;
 import com.github.L_Ender.cataclysm.init.ModItems;
 import com.mojang.logging.LogUtils;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class CriticalAttributeConversionEvents {
     private static final Logger LOGGER = LogUtils.getLogger();

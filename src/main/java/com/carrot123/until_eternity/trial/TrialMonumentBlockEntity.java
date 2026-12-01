@@ -1,12 +1,12 @@
 package com.carrot123.until_eternity.trial;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.entity.ModBlockEntities;
+import com.carrot123.until_eternity.compat.goetyrevelation.TrialApollyonFactory;
+import com.carrot123.until_eternity.compat.goetyrevelation.TrialApollyonIdentity;
 import com.carrot123.until_eternity.item.ModItems;
 import com.carrot123.until_eternity.network.ModNetworking;
 import com.carrot123.until_eternity.network.OpenTrialDialogueS2CPacket;
-import com.carrot123.until_eternity.compat.goetyrevelation.TrialApollyonIdentity;
-import com.carrot123.until_eternity.compat.goetyrevelation.TrialApollyonFactory;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,13 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public final class TrialMonumentBlockEntity extends BlockEntity {
     public static final String MOB_RUN = "UntilEternityTrialRun";
@@ -470,7 +464,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
                     ? TrialApollyonFactory.create(server)
                     : spec.type().create(server) instanceof Mob mob ? mob : null;
         } catch (RuntimeException exception) {
-            until_eternity.LOGGER.error(
+            UntilEternity.LOGGER.error(
                     "Failed to restore trial mob: old={} wave={}",
                     id,
                     waveIndex,
@@ -486,7 +480,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
         try {
             spawned = spawnOne(server, replacement, spec.apollyon());
         } catch (RuntimeException exception) {
-            until_eternity.LOGGER.error(
+            UntilEternity.LOGGER.error(
                     "Failed to spawn replacement trial mob: old={} wave={}",
                     id,
                     waveIndex,
@@ -505,7 +499,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
                 new TrialWaves.MobSpec(spec.type(), spec.variant(), 1)
         );
 
-        until_eternity.LOGGER.warn(
+        UntilEternity.LOGGER.warn(
                 "Restored missing trial mob: old={} new={} type={} wave={}",
                 id,
                 replacement.getUUID(),
@@ -542,7 +536,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
                             ? TrialApollyonFactory.create(server)
                             : spec.type().create(server) instanceof Mob mob ? mob : null;
                 } catch (RuntimeException exception) {
-                    until_eternity.LOGGER.error(
+                    UntilEternity.LOGGER.error(
                             "Trial mob factory failed: type={} wave={}",
                             spec.type(),
                             waveIndex,
@@ -558,7 +552,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
                     try {
                         spawned = spawnOne(server, created, spec.apollyon());
                     } catch (RuntimeException exception) {
-                        until_eternity.LOGGER.error(
+                        UntilEternity.LOGGER.error(
                                 "Trial mob initialization failed: type={} wave={}",
                                 spec.type(),
                                 waveIndex,
@@ -666,7 +660,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
 
             if (ownership != null
                     && !ownership.register(entity, run, worldPosition)) {
-                until_eternity.LOGGER.warn(
+                UntilEternity.LOGGER.warn(
                         "Trial Apollyon UUID already owned: {}",
                         entity.getUUID()
                 );
@@ -689,7 +683,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
                     ownership.forget(entity.getUUID());
                 }
 
-                until_eternity.LOGGER.warn(
+                UntilEternity.LOGGER.warn(
                         "Trial mob insertion rejected: type={} uuid={} pos={}",
                         entity.getType(),
                         entity.getUUID(),
@@ -719,7 +713,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
             if (apollyon) {
                 apollyonMobs.add(entity.getUUID());
 
-                until_eternity.LOGGER.info(
+                UntilEternity.LOGGER.info(
                         "Trial Apollyon spawned directly: boss={} run={} monument={} wave={} pos={}",
                         entity.getUUID(),
                         run,
@@ -773,7 +767,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
             return true;
         }
 
-        until_eternity.LOGGER.warn(
+        UntilEternity.LOGGER.warn(
                 "Trial spawn exhausted: type={} attempts=32 border={} ground={} collision={} monument={}",
                 entity.getType(),
                 invalidGround,
@@ -1011,7 +1005,7 @@ public final class TrialMonumentBlockEntity extends BlockEntity {
     public void fail(ServerLevel server, String reason) {
         if (!running()) return;
 
-        until_eternity.LOGGER.info(
+        UntilEternity.LOGGER.info(
                 "Trial at {} failed: {}",
                 worldPosition,
                 reason

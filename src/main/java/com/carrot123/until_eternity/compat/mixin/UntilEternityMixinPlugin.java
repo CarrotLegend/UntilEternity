@@ -1,15 +1,13 @@
 package com.carrot123.until_eternity.compat.mixin;
 
-import java.util.List;
-import java.util.Set;
-
+import com.bawnorton.mixinsquared.MixinSquaredBootstrap;
+import net.minecraftforge.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-import com.bawnorton.mixinsquared.MixinSquaredBootstrap;
-
-import net.minecraftforge.fml.loading.FMLLoader;
+import java.util.List;
+import java.util.Set;
 
 public final class UntilEternityMixinPlugin
         implements IMixinConfigPlugin {
@@ -41,6 +39,8 @@ public final class UntilEternityMixinPlugin
     private static final String EXPLORERS_COMPASS_COMPAT =
             "com.carrot123.until_eternity.mixin.compat.explorerscompass.";
 
+    private static final String ALI_COMPAT =
+            "com.carrot123.until_eternity.mixin.compat.ali.";
     private static final String LEGENDARY_MONSTERS_COMPAT =
             "com.carrot123.until_eternity.mixin.compat.legendarymonsters.";
 
@@ -152,6 +152,13 @@ public final class UntilEternityMixinPlugin
             );
         }
 
+        if (mixinClassName.startsWith(
+                ALI_COMPAT
+        )) {
+            return isModLoaded(
+                    "ali"
+            );
+        }
         if (mixinClassName.startsWith(LEGENDARY_MONSTERS_COMPAT)) {
             return isModLoaded("legendary_monsters");
         }

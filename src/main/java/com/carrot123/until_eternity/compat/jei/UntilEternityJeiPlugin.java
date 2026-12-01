@@ -1,18 +1,18 @@
 package com.carrot123.until_eternity.compat.jei;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.compat.ironsspellbooks.StaffUpgradeHelper;
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.item.ModItems;
+import com.carrot123.until_eternity.recipe.EndCraftingRecipe;
+import com.carrot123.until_eternity.recipe.ModRecipeTypes;
+import com.carrot123.until_eternity.recipe.StormAltarRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
-import com.carrot123.until_eternity.recipe.EndCraftingRecipe;
-import com.carrot123.until_eternity.recipe.StormAltarRecipe;
-import com.carrot123.until_eternity.recipe.ModRecipeTypes;
-import com.carrot123.until_eternity.item.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -23,14 +23,14 @@ import java.util.List;
 @JeiPlugin
 public final class UntilEternityJeiPlugin implements IModPlugin {
     public static final RecipeType<StaffAffixRerollJeiRecipe> REROLL_TYPE =
-            RecipeType.create(until_eternity.MODID, "staff_affix_reroll",
+            RecipeType.create(UntilEternity.MODID, "staff_affix_reroll",
                     StaffAffixRerollJeiRecipe.class);
     public static final RecipeType<EndCraftingRecipe> END_CRAFTING_TYPE =
-            RecipeType.create(until_eternity.MODID, "end_crafting", EndCraftingRecipe.class);
+            RecipeType.create(UntilEternity.MODID, "end_crafting", EndCraftingRecipe.class);
     public static final RecipeType<StormAltarRecipe> STORM_ALTAR_TYPE =
-            RecipeType.create(until_eternity.MODID, "storm_altar", StormAltarRecipe.class);
-    private static final ResourceLocation UID = new ResourceLocation(
-            until_eternity.MODID, "staff_affix_reroll_plugin");
+            RecipeType.create(UntilEternity.MODID, "storm_altar", StormAltarRecipe.class);
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(
+            UntilEternity.MODID, "staff_affix_reroll_plugin");
 
     @Override
     public ResourceLocation getPluginUid() {

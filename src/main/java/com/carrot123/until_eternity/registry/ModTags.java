@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.registry;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -12,9 +12,9 @@ public final class ModTags {
 
     public static final class EntityTypes {
         public static final TagKey<EntityType<?>> MOB_CONTAINER_WHITELIST =
-                create(until_eternity.MODID, "mob_container_whitelist");
+                create(UntilEternity.MODID, "mob_container_whitelist");
         public static final TagKey<EntityType<?>> PASSIVE_MOBS =
-                create(until_eternity.MODID, "passive_mobs");
+                create(UntilEternity.MODID, "passive_mobs");
         public static final TagKey<EntityType<?>> BOSS =
                 create("c", "boss");
 
@@ -26,7 +26,7 @@ public final class ModTags {
                 String path) {
             return TagKey.create(
                     Registries.ENTITY_TYPE,
-                    new ResourceLocation(namespace, path));
+                    ResourceLocation.fromNamespaceAndPath(namespace, path));
         }
     }
 }

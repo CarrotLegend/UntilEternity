@@ -14,20 +14,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class PuffishAttributesCompat {
     public static final ResourceLocation MELEE_DAMAGE =
-            new ResourceLocation("puffish_attributes", "melee_damage");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "melee_damage");
     public static final ResourceLocation HEALING =
-            new ResourceLocation("puffish_attributes", "healing");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "healing");
     /** Pufferfish's general-purpose percentage damage resistance attribute. */
     public static final ResourceLocation RESISTANCE =
-            new ResourceLocation("puffish_attributes", "resistance");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "resistance");
     public static final ResourceLocation LIFE_STEAL =
-            new ResourceLocation("puffish_attributes", "life_steal");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "life_steal");
     public static final ResourceLocation KNOCKBACK =
-            new ResourceLocation("puffish_attributes", "knockback");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "knockback");
     public static final ResourceLocation ARMOR_SHRED =
-            new ResourceLocation("puffish_attributes", "armor_shred");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "armor_shred");
     public static final ResourceLocation PROTECTION_SHRED =
-            new ResourceLocation("puffish_attributes", "protection_shred");
+            ResourceLocation.fromNamespaceAndPath("puffish_attributes", "protection_shred");
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Attribute> CACHE = new HashMap<>();

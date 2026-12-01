@@ -12,40 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(BowItem.class)
 public abstract class BowItemInfinityMixin {
-
-    @WrapOperation(
-            method = {
-                    "releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",
-                    "m_5551_(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"
-            },
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ArrowItem;isInfinite(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z",
-                    remap = false
-            ),
-            remap = false,
-            require = 1,
-            expect = 1,
-            allow = 1
-    )
-    private boolean untilEternity$allowAnyArrowItem(
-            ArrowItem arrow,
-            ItemStack ammo,
-            ItemStack bow,
-            Player player,
-            Operation<Boolean> original
-    ) {
-        boolean originalResult = original.call(
-                arrow,
-                ammo,
-                bow,
-                player
-        );
-
-        return originalResult
-                || InfinityArrowHelper.isInfinite(
-                        ammo,
-                        bow
-                );
+    @WrapOperation(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ArrowItem;isInfinite(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z", remap = false))
+    private boolean untilEternity$allowAnyArrowItem(ArrowItem arrow, ItemStack stack, ItemStack bow, Player player, Operation<Boolean> original) {
+        boolean originalResult = original.call(arrow, stack, bow, player);
+        return originalResult || InfinityArrowHelper.isInfinite(stack, bow);
     }
 }

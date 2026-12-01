@@ -2,19 +2,19 @@ package com.carrot123.until_eternity.item.curio;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public class MithrilGlovesItem extends BaseModCurioItem {
     private static final ResourceLocation ITEM_ID =
-            new ResourceLocation("until_eternity", "mithril_gloves");
+            ResourceLocation.fromNamespaceAndPath("until_eternity", "mithril_gloves");
 
     public MithrilGlovesItem() {
         super(

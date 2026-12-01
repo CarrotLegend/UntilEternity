@@ -2,7 +2,6 @@ package com.carrot123.until_eternity.mixin.compat.enigmaticlegacy;
 
 import com.aizistral.enigmaticlegacy.api.items.ICursed;
 import com.carrot123.until_eternity.compat.enigmaticlegacy.CursedCurioReloadGuard;
-import java.util.function.Function;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.Event;
@@ -15,30 +14,16 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.event.CurioEquipEvent;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
+import top.theillusivec4.curios.common.inventory.DynamicStackHandler;
 
-@Mixin(
-        targets =
-                "top.theillusivec4.curios.common.inventory.DynamicStackHandler",
-        remap = false
-)
+import java.util.function.Function;
+
+@Mixin(value = DynamicStackHandler.class, remap = false)
 public abstract class DynamicStackHandlerCursedReloadMixin {
-
     @Shadow(remap = false)
     protected Function<Integer, SlotContext> ctxBuilder;
 
-    @Inject(
-            method = {
-                    "isItemValid",
-                    "isItemValid(ILnet/minecraft/world/item/ItemStack;)Z"
-            },
-            at = @At(
-                    value = "HEAD",
-                    remap = false
-            ),
-            cancellable = true,
-            remap = false,
-            require = 1
-    )
+    @Inject(method = "isItemValid", at = @At(value = "HEAD"), cancellable = true, remap = false)
     private void untilEternity$restoreCursedCurio(
             int slot,
             ItemStack stack,
@@ -52,30 +37,20 @@ public abstract class DynamicStackHandlerCursedReloadMixin {
             return;
         }
 
-        IDynamicStackHandler handler =
-                (IDynamicStackHandler) (Object) this;
+        IDynamicStackHandler handler = (IDynamicStackHandler) (Object) this;
 
-        if (slot < 0
-                || slot >= handler.getSlots()) {
+        if (slot < 0 || slot >= handler.getSlots()) {
             cir.setReturnValue(false);
             return;
         }
 
-        SlotContext context =
-                this.ctxBuilder.apply(slot);
+        SlotContext context = this.ctxBuilder.apply(slot);
 
-        CurioEquipEvent equipEvent =
-                new CurioEquipEvent(
-                        stack,
-                        context
-                );
+        CurioEquipEvent equipEvent = new CurioEquipEvent(stack, context);
 
-        MinecraftForge.EVENT_BUS.post(
-                equipEvent
-        );
+        MinecraftForge.EVENT_BUS.post(equipEvent);
 
-        Event.Result result =
-                equipEvent.getResult();
+        Event.Result result = equipEvent.getResult();
 
         if (result == Event.Result.DENY) {
             cir.setReturnValue(false);
@@ -87,11 +62,6 @@ public abstract class DynamicStackHandlerCursedReloadMixin {
             return;
         }
 
-        cir.setReturnValue(
-                CuriosApi.isStackValid(
-                        context,
-                        stack
-                )
-        );
+        cir.setReturnValue(CuriosApi.isStackValid(context, stack));
     }
 }

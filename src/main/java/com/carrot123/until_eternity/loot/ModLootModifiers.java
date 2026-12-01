@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.loot;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.mojang.serialization.Codec;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -12,7 +12,7 @@ public final class ModLootModifiers {
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>>
             LOOT_MODIFIER_SERIALIZERS = DeferredRegister.create(
                     ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
-                    until_eternity.MODID);
+                    UntilEternity.MODID);
 
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>>
             PLENITUDE_LOOT = LOOT_MODIFIER_SERIALIZERS.register(

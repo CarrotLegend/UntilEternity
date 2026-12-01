@@ -13,26 +13,15 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Gui.class)
 abstract class GuiPortalOverlayMixin {
-
-    @ModifyVariable(
-            method = {
-                    "renderPortalOverlay(Lnet/minecraft/client/gui/GuiGraphics;F)V",
-                    "m_280379_(Lnet/minecraft/client/gui/GuiGraphics;F)V"
-            },
-            at = @At("STORE"),
-            ordinal = 0,
-            require = 1,
-            remap = false
-    )
-    private TextureAtlasSprite untilEternity$usePortalSprite(TextureAtlasSprite original) {
+    @ModifyVariable(method = "renderPortalOverlay", at = @At("STORE"), ordinal = 0)
+    private TextureAtlasSprite untilEternity$usePortalSprite(TextureAtlasSprite textureatlassprite) {
         BlockState state = switch (PortalVisualTracker.currentType()) {
             case CHAOS -> ModBlocks.CHAOS_PORTAL.get().defaultBlockState();
             case IMMORTAL -> BlockInit.EROSION_PORTAL.get().defaultBlockState();
             case DIVINE -> ModBlocks.DIVINE_PORTAL.get().defaultBlockState();
             case NONE -> null;
         };
-        if (state == null) return original;
-        return Minecraft.getInstance().getBlockRenderer()
-                .getBlockModelShaper().getParticleIcon(state);
+        if (state == null) return textureatlassprite;
+        return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
     }
 }

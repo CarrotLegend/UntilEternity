@@ -11,11 +11,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class TerraCurioCompat {
     public static final ResourceLocation ARMOR_PASS =
-            new ResourceLocation("terra_curio", "armor_pass");
+            ResourceLocation.fromNamespaceAndPath("terra_curio", "armor_pass");
     public static final ResourceLocation ANKH_SHIELD =
-            new ResourceLocation("terra_curio", "ankh_shield");
+            ResourceLocation.fromNamespaceAndPath("terra_curio", "ankh_shield");
     public static final ResourceLocation SHARK_TOOTH_NECKLACE =
-            new ResourceLocation("terra_curio", "shark_tooth_necklace");
+            ResourceLocation.fromNamespaceAndPath("terra_curio", "shark_tooth_necklace");
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicBoolean MISSING_WARNED = new AtomicBoolean();

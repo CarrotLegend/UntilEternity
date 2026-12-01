@@ -9,7 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class RedemptionRecognitionCompat {
 
     private static final ResourceLocation BLESS_RING =
-            new ResourceLocation("enigmaticaddons", "bless_ring");
+            ResourceLocation.fromNamespaceAndPath("enigmaticaddons", "bless_ring");
 
     private static final String BLESS_SPAWN =
             "BlessNextSpawn";

@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.event;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.block.ModBlocks;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -29,12 +29,12 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.Optional;
 
 @SuppressWarnings("null")
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ChaosDimensionEvents {
 
     private static final ResourceKey<Level> CHAOS_REALM =
             ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                    new ResourceLocation(until_eternity.MODID + ":chaos_realm"));
+                    ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "chaos_realm"));
 
     
     @SubscribeEvent

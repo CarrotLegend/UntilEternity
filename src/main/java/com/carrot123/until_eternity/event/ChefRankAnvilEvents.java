@@ -1,16 +1,13 @@
 package com.carrot123.until_eternity.event;
 
 import com.Polarice3.Goety.client.inventory.container.DarkAnvilMenu;
-
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.recipe.ChefRankAnvilRecipe;
 import com.carrot123.until_eternity.recipe.ModRecipeTypes;
-import com.carrot123.until_eternity.until_eternity;
-
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -18,7 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.Optional;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class ChefRankAnvilEvents {

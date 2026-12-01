@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.registry;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -20,7 +20,7 @@ public final class ModPotions {
     public static final int STRONG_DURATION = 20 * 60 * 5;
 
     public static final DeferredRegister<Potion> POTIONS =
-            DeferredRegister.create(ForgeRegistries.POTIONS, until_eternity.MODID);
+            DeferredRegister.create(ForgeRegistries.POTIONS, UntilEternity.MODID);
 
     public static final RegistryObject<Potion> MANA_ERUPTION_LONG =
             POTIONS.register(

@@ -1,6 +1,8 @@
 package com.carrot123.until_eternity.block;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
+import com.carrot123.until_eternity.trial.TrialMonumentBlock;
+import com.carrot123.until_eternity.trial.TrialPortalBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -8,13 +10,11 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import com.carrot123.until_eternity.trial.TrialPortalBlock;
-import com.carrot123.until_eternity.trial.TrialMonumentBlock;
 
 @SuppressWarnings("null")
 public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(ForgeRegistries.BLOCKS, until_eternity.MODID);
+            DeferredRegister.create(ForgeRegistries.BLOCKS, UntilEternity.MODID);
 
     public static final RegistryObject<Block> CHAOS_PORTAL = BLOCKS.register("chaos_portal",
             ChaosPortalBlock::new);

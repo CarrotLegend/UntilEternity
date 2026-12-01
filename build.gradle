@@ -1,20 +1,9 @@
-buildscript {
-    repositories {
-        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
-    }
-    dependencies {
-        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
-    }
-}
-
 plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.141'
 }
-
-apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -23,110 +12,72 @@ base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
-minecraft {
-    // The mappings can be changed at any time and must be in the following format.
-    // Channel:   Version:
-    // official   MCVersion             Official field/method names from Mojang mapping files
-    // parchment  YYYY.MM.DD-MCVersion  Open community-sourced parameter names and javadocs layered on top of official
-    //
-    // You must be aware of the Mojang license when using the 'official' or 'parchment' mappings.
-    // See more information here: https://github.com/MinecraftForge/MCPConfig/blob/master/Mojang.md
-    //
-    // Parchment is an unofficial project maintained by ParchmentMC, separate from MinecraftForge
-    // Additional setup is needed to use their mappings: https://parchmentmc.org/docs/getting-started
-    //
-    // Use non-default mappings at your own risk. They may not always work.
-    // Simply re-run your setup task after changing the mappings to update your workspace.
-    mappings channel: mapping_channel, version: mapping_version
+boolean isRunningInIdea = System.getProperty("idea.active") == "true"
 
-    // When true, this property will have all Eclipse/IntelliJ IDEA run configurations run the "prepareX" task for the given run configuration before launching the game.
-    // In most cases, it is not necessary to enable.
-    // enableEclipsePrepareRuns = true
-    // enableIdeaPrepareRuns = true
+legacyForge {
+    version = project.minecraft_version + '-' + project.forge_version
 
-    // This property allows configuring Gradle's ProcessResources task(s) to run on IDE output locations before launching the game.
-    // It is REQUIRED to be set to true for this template to function.
-    // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
-    copyIdeResources = true
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
 
-    // When true, this property will add the folder name of all declared run configurations to generated IDE run configurations.
-    // The folder name can be set on a run configuration using the "folderName" property.
-    // By default, the folder name of a run configuration is the name of the Gradle project containing it.
-    // generateRunFolders = true
+//    accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
 
-    // This property enables access transformers for use in development.
-    // They will be applied to the Minecraft artifact.
-    // The access transformer file can be anywhere in the project.
-    // However, it must be at "META-INF/accesstransformer.cfg" in the final mod jar to be loaded by Forge.
-    // This default location is a best practice to automatically put the file in the right place in the final jar.
-    // See https://docs.minecraftforge.net/en/latest/advanced/accesstransformers/ for more information.
-    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
-    // Default run configurations.
-    // These can be tweaked, removed, or duplicated as needed.
     runs {
-        // applies to all the run configs below
+        client {
+            client()
+        }
+        server {
+            server()
+//            programArgument '--nogui'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
         configureEach {
-            workingDirectory project.file('run')
-
-            // Recommended logging data for a userdev environment
-            // The markers can be added/remove as needed separated by commas.
-            // "SCAN": For mods scan.
-            // "REGISTRIES": For firing of registry events.
-            // "REGISTRYDUMP": For getting the contents of all registries.
-            property 'forge.logging.markers', 'REGISTRIES'
-
-            // Recommended logging level for the console
-            // You can set various levels here.
-            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            property 'forge.logging.console.level', 'debug'
-
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
+            systemProperties.putAll([
+                    'forge.logging.markers'    : 'REGISTRIES',
+                    'geckolib.disable_examples': 'true'
+            ])
+            logLevel = org.slf4j.event.Level.DEBUG
+            jvmArguments.addAll([
+                    // 忽略无效指令，避免有的人没安装 JetBrain Runtime 无法启动游戏
+                    "-XX:+IgnoreUnrecognizedVMOptions",
+                    // 启用 JetBrain Runtime 热重载功能
+                    "-XX:+AllowEnhancedClassRedefinition"
+            ])
+            if (isRunningInIdea) {
+                systemProperty "terminal.jline", "true"
             }
         }
+    }
 
-        client {
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            property 'forge.enabledGameTestNamespaces', mod_id
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-        }
-
-        server {
-            property 'forge.enabledGameTestNamespaces', mod_id
-            args '--nogui'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-        }
-
-        // This run config launches GameTestServer and runs all registered gametests, then exits.
-        // By default, the server will crash when no gametests are provided.
-        // The gametest system is also enabled by default for other run configs under the /test command.
-        gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
-        }
-
-        data {
-            // example of overriding the workingDirectory set in configureEach above
-            workingDirectory project.file('run-data')
-
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
         }
     }
 }
 
-// Include resources generated by data generators.
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+obfuscation {
+    createRemappingConfiguration(configurations.localRuntime)
+}
+
 repositories {
+    mavenLocal()
+    mavenCentral()
+    flatDir {
+        dir 'libs'
+    }
     maven {
         name = 'Bawnorton Releases'
         url = 'https://maven.bawnorton.com/releases'
@@ -145,7 +96,6 @@ repositories {
         name = 'JEI Maven'
         url = 'https://maven.blamejared.com'
     }
-    mavenCentral()
     maven {
         url = 'https://cursemaven.com'
         content {
@@ -153,529 +103,107 @@ repositories {
         }
     }
     maven {
-    name = "Illusive Soulworks maven"
-    url = "https://maven.theillusivec4.top/"
+        name = "Illusive Soulworks maven"
+        url = "https://maven.theillusivec4.top/"
     }
-    exclusiveContent {
-        forRepositories(
-            maven {
-                name = "Modrinth"
-                url = "https://api.modrinth.com/maven"
-            },
-            fg.repository
-        )
-        filter {
-            includeGroup "maven.modrinth"
-        }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
     }
-    // Put repositories for dependencies here
-    // ForgeGradle automatically adds the Forge maven and Maven Central for you
-
-    // If you have mod jar dependencies in ./libs, you can declare them as a repository like so.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
-    // flatDir {
-    //     dir 'libs'
-    // }
-}
-
-configurations {
-    productionChoruslingLegacyAudit {
-        canBeConsumed = false
-        canBeResolved = true
+    maven {
+        name "org.confluenceReleases"
+        url "https://maven.confluence.ink/releases"
     }
-    productionMixinAudit {
-        canBeConsumed = false
-        canBeResolved = true
-    }
-}
-
-def revelationFixCompileJar = layout.buildDirectory.file(
-        'generated/dependencies/RevelationFix-1.20.1-4.2.jar')
-
-tasks.register('extractRevelationFixCompileJar') {
-    dependsOn 'downloadGoetyRevelation'
-    inputs.file(file('libs/GoetyRevelation-2.3.2.jar'))
-    outputs.file(revelationFixCompileJar)
-    doLast {
-        File outerJar = file('libs/GoetyRevelation-2.3.2.jar')
-        File outputJar = revelationFixCompileJar.get().asFile
-        outputJar.parentFile.mkdirs()
-        def zip = new java.util.zip.ZipFile(outerJar)
-        try {
-            def entry = zip.getEntry(
-                    'META-INF/jarjar/[Forge]RevelationFix-1.20.1-4.2.jar')
-            if (entry == null) {
-                throw new GradleException(
-                        "${outerJar.name} does not contain RevelationFix 4.2")
-            }
-            outputJar.bytes = zip.getInputStream(entry).bytes
-        } finally {
-            zip.close()
+    maven {
+        name = 'GeckoLib'
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex("software\\.bernie.*")
+            includeGroup("com.eliotlash.mclib")
         }
     }
 }
 
 dependencies {
-    // Specify the version of Minecraft to use.
-    // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
-    // The "userdev" classifier will be requested and setup by ForgeGradle.
-    // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
-    // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1")
-    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1")
-    compileOnly fg.deobf("curse.maven:enigmatic-legacy-336184:5600004")
-    implementation fg.deobf("net.puffish:attributesmod:0.8.2+1.20:forge")
-    implementation fg.deobf("curse.maven:terra-curio-1027625:7449534")
-    implementation fg.deobf("curse.maven:obscure-api-638417:7171906")
-    // File 6095880 is eeeabsmobs-1.20.1-0.97-Fix.jar. Its embedded
-    // mods.toml still reports the version as 1.20.1-0.97.
-    implementation fg.deobf("curse.maven:eeeabs-mobs-921600:6095880")
-    implementation fg.deobf("curse.maven:lendercataclysm-551586:7908487")
-    implementation fg.deobf("curse.maven:lionfish-api-1001614:5922047")
-    implementation fg.deobf("curse.maven:legendary-monsters-944035:8444425")
-    implementation fg.deobf("curse.maven:goety-586095:7966952")
-    implementation fg.deobf("curse.maven:tarot-cards-670535:5989374")
-    implementation files('libs/GoetyRevelation-2.3.2.jar')
-    compileOnly files(revelationFixCompileJar).builtBy(
-            tasks.named('extractRevelationFixCompileJar'))
-    runtimeOnly fg.deobf("maven.modrinth:tMycyukv:RTKdreoY")
-    implementation fg.deobf("io.redspace:irons_spellbooks:1.20.1-3.15.6")
-    implementation fg.deobf("curse.maven:thirst-was-taken-679270:6660408")
-    runtimeOnly fg.deobf("io.redspace:irons_lib:1.20.1-1.1.0")
-    implementation fg.deobf("curse.maven:geckolib-388172:7025129")
-    runtimeOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
-    compileOnly(annotationProcessor(
-            "io.github.llamalad7:mixinextras-common:0.5.0"))
-    implementation(jarJar(
-            "io.github.llamalad7:mixinextras-forge:0.5.0")) {
-        jarJar.ranged(it, "[0.5.0,)")
-    }
-    compileOnly(annotationProcessor(
-            "com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.3"))
-    implementation(jarJar(
-            "com.github.bawnorton.mixinsquared:mixinsquared-forge:0.3.7-beta.3")) {
-        jarJar.ranged(it, "[0.3.7-beta.3,)")
-    }
+    modImplementation "top.theillusivec4.curios:curios-forge:${curios_version}"
+    modImplementation("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    modCompileOnly("com.eliotlash.mclib:mclib:20")
+    modImplementation(jarJar("org.mesdag:ParticleStorm-forge-${minecraft_version}:${particlestorm_version}"))
+
+    modImplementation("curse.maven:enigmatic-legacy-336184:5600004")
+    modRuntimeOnly("curse.maven:patchouli-306770:7731017")
+    modRuntimeOnly("curse.maven:caelus-308989:5281700")
+
+    modImplementation("net.puffish:attributesmod:0.8.2+1.20:forge")
+    modImplementation("curse.maven:terra-curio-1027625:7449534") // 0.2.0
+    modImplementation("curse.maven:obscure-api-638417:7171906")
+    modImplementation("curse.maven:eeeabs-mobs-921600:6095880")
+    modImplementation("curse.maven:lendercataclysm-551586:7908487")
+    modImplementation("curse.maven:lionfish-api-1001614:5922047")
+    modImplementation("curse.maven:legendary-monsters-944035:8444425")
+    modImplementation("curse.maven:goety-586095:7966952")
+    modImplementation("curse.maven:tarot-cards-670535:5989374")
+
+    modImplementation("curse.maven:goety-revelation-1236817:8026980")
+    modImplementation("blank:RevelationFix-1.20.1:4.2")
+    modRuntimeOnly("maven.modrinth:tMycyukv:RTKdreoY") // ending_library
+
+    modImplementation("io.redspace:irons_spellbooks:1.20.1-3.15.6")
+    modImplementation("curse.maven:thirst-was-taken-679270:6660408")
+    modRuntimeOnly("io.redspace:irons_lib:1.20.1-1.1.0")
+    modRuntimeOnly("curse.maven:playeranimator-658587:4587214")
+    modCompileOnly("mezz.jei:jei-1.20.1-common-api:15.20.0.130")
+    modCompileOnly("mezz.jei:jei-1.20.1-forge-api:15.20.0.130")
+    modCompileOnly("maven.modrinth:5sy6g3kz:rnhiaw3t")
+    // Compile-time target classes only; the ALI compat mixins are gated on the mod being loaded.
+    compileOnly files('libs/AdvancedLootInfo-forge-1.20.1-1.10.0.jar')
+
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.3"))
+    compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.7-beta.3"))
+    implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:0.3.7-beta.3"))
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    testImplementation fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api")
-    // Keep these artifacts raw: the production Mixin audit must inspect the
-    // actual SRG names shipped by the locked third-party mods, not FG output.
-    productionMixinAudit "curse.maven:goety-586095:7966952"
-    productionChoruslingLegacyAudit "curse.maven:legendary-monsters-944035:8247001"
-    productionMixinAudit "curse.maven:legendary-monsters-944035:8444425"
-    productionMixinAudit "curse.maven:tarot-cards-670535:5989374"
-    productionMixinAudit "curse.maven:enigmatic-legacy-336184:5600004"
-    productionMixinAudit "curse.maven:eeeabs-mobs-921600:6095880"
-    productionMixinAudit files('libs/GoetyRevelation-2.3.2.jar')
-    productionMixinAudit(files(revelationFixCompileJar).builtBy(
-            tasks.named('extractRevelationFixCompileJar')))
-    compileOnly fg.deobf("mezz.jei:jei-1.20.1-common-api:15.20.0.130")
-    compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge-api:15.20.0.130")
-    compileOnly fg.deobf("maven.modrinth:5sy6g3kz:rnhiaw3t")
-    // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
-    // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-forge-api:${jei_version}")
-    // runtimeOnly fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}")
-
-    // Example mod dependency using a mod jar from ./libs with a flat dir repository
-    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
-    // The group id is ignored when searching -- in this case, it is "blank"
-    // implementation fg.deobf("blank:coolmod-${mc_version}:${coolmod_version}")
-
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
 }
 
 mixin {
-    add sourceSets.main, 'until_eternity.refmap.json'
-    config 'until_eternity.mixins.json'
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
 }
-// This block of code expands all declared replace properties in the specified resource targets.
-// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
-// When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
-// See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
-tasks.named('processResources', ProcessResources).configure {
-    dependsOn tasks.named('compileJava')
 
+jar {
+    manifest.attributes([
+            "MixinConfigs": "${mod_id}.mixins.json"
+    ])
+}
+
+tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
-            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
-            forge_version: forge_version, forge_version_range: forge_version_range,
-            loader_version_range: loader_version_range,
-            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-            mod_authors: mod_authors, mod_description: mod_description,
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
     ]
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
-        expand replaceProperties + [project: project]
-    }
-
-    from(layout.buildDirectory.file('tmp/compileJava/compileJava-refmap.json')) {
-        rename { 'until_eternity.refmap.json' }
-    }
-}
-
-// Example for how to get properties into the manifest for reading at runtime.
-tasks.named('jar', Jar).configure {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    from('docs/goety_spell_damage_whitelist.md') {
-        into 'docs'
-    }
-
-    manifest {
-        attributes([
-                'Specification-Title'     : mod_id,
-                'Specification-Vendor'    : mod_authors,
-                'Specification-Version'   : '1', // We are version 1 of ourselves
-                'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.jar.archiveVersion,
-                'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                'MixinConfigs'            : 'until_eternity.mixins.json'
-        ])
-    }
-
-    // This is the preferred method to reobfuscate your jar file
-    finalizedBy 'reobfJar'
-}
-
-// However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing:
-// tasks.named('publish').configure {
-//     dependsOn 'reobfJar'
-// }
-
-// Example configuration to allow publishing using the maven-publish plugin
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            artifact jar
-        }
-    }
-    repositories {
-        maven {
-            url "file://${project.projectDir}/mcmodsrepo"
-        }
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.encoding = 'UTF-8'
 }
 
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
-    doFirst {
-        systemProperty 'untilEternity.productionMixinAuditClasspath',
-                configurations.productionMixinAudit.asPath
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
     }
 }
-
-tasks.register('verifyProductionKnifeArtifacts') {
-    group = 'verification'
-    description = 'Audits isolated knife/katana and exact boss mixins in distributable jars.'
-    dependsOn tasks.named('reobfJar'), tasks.named('reobfJarJar')
-
-    doLast {
-        File regularJar = tasks.named('jar').get().archiveFile.get().asFile
-        File bundledJar = tasks.named('jarJar').get().archiveFile.get().asFile
-        if (!regularJar.isFile() || !bundledJar.isFile()) {
-            throw new GradleException("Missing distributable jars: ${regularJar}, ${bundledJar}")
-        }
-
-        def readEntry = { File archive, String entryName ->
-            def zip = new java.util.zip.ZipFile(archive)
-            try {
-                def entry = zip.getEntry(entryName)
-                if (entry == null) {
-                    throw new GradleException("${archive.name} is missing ${entryName}")
-                }
-                return zip.getInputStream(entry).bytes
-            } finally {
-                zip.close()
-            }
-        }
-
-        def mixins = [
-                'compat/legendarymonsters/ChoruslingAttackGoalMixin',
-                'AbsoluteWeaponPlayerAttackMixin',
-                'compat/goety/EnderKeeperTrueChefsKnifeMixin',
-                'compat/goety/ApostleTrueChefsKnifeMixin',
-                'compat/eeeabsmobs/NamelessGuardianTrueChefsKnifeMixin',
-                'compat/revelationfix/ApostleRevelationFixStateTrueChefsKnifeMixin',
-                'compat/revelationfix/ApostleRevelationFixTrueChefsKnifeMixin',
-                'compat/revelationfix/SafeClassTrueChefsKnifeMixin',
-                'compat/revelationfix/AttackDamageChangeHandlerTrueChefsKnifeMixin',
-                'compat/revelationfix/LivingEntityOdamaneTargetingMixin',
-                'compat/revelationfix/BlessingScrollDamageCapMixin',
-                'compat/revelationfix/BlessingScrollTooltipCapMixin'
-        ]
-        def commonEntries = [
-                'until_eternity.mixins.json',
-                'until_eternity.refmap.json'
-        ] + mixins.collect { "com/carrot123/until_eternity/mixin/${it}.class" }
-
-        def katanaRenderEntries = [
-                'com/carrot123/until_eternity/client/model/NetherworldKatanaReplacementModel.class',
-                'com/carrot123/until_eternity/client/render/NetherworldKatanaReplacementRenderer.class',
-                'com/carrot123/until_eternity/client/render/NetherworldKatanaClientEvents.class',
-                'com/carrot123/until_eternity/mixin/client/eeeabsmobs/ItemNetherworldKatanaMixin.class',
-                'assets/until_eternity/textures/entity/netherworld_katana_remaster.png'
-        ]
-
-        (commonEntries + katanaRenderEntries).each { entry ->
-            byte[] regular = readEntry(regularJar, entry)
-            byte[] bundled = readEntry(bundledJar, entry)
-            if (!java.util.Arrays.equals(regular, bundled)) {
-                throw new GradleException("Production jars disagree for ${entry}")
-            }
-        }
-        String jarJarMetadata = new String(readEntry(bundledJar,
-                'META-INF/jarjar/metadata.json'), java.nio.charset.StandardCharsets.UTF_8)
-        if (!jarJarMetadata.contains('mixinsquared-forge') ||
-                !jarJarMetadata.contains('0.3.7-beta.3')) {
-            throw new GradleException(
-                    'Bundled jar lacks the locked MixinSquared dependency')
-        }
-
-        String config = new String(readEntry(regularJar,
-                'until_eternity.mixins.json'), java.nio.charset.StandardCharsets.UTF_8)
-        String refmap = new String(readEntry(regularJar,
-                'until_eternity.refmap.json'), java.nio.charset.StandardCharsets.UTF_8)
-
-        String choruslingMixin = 'compat.legendarymonsters.ChoruslingAttackGoalMixin'
-        if (!config.contains(choruslingMixin)) {
-            throw new GradleException("Mixin config is missing ${choruslingMixin}")
-        }
-        def choruslingMappings = new groovy.json.JsonSlurper().parseText(refmap)
-            .data.searge["com/carrot123/until_eternity/mixin/${choruslingMixin.replace('.', '/')}".toString()]
-        [
-                'Lnet/minecraft/world/entity/LivingEntity;isBlocking()Z':
-                        'Lnet/minecraft/world/entity/LivingEntity;m_21254_()Z',
-                'Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z':
-                        'Lnet/minecraft/world/entity/LivingEntity;m_7292_(Lnet/minecraft/world/effect/MobEffectInstance;)Z'
-        ].each { development, production ->
-            if (choruslingMappings?.get(development) != production) {
-                throw new GradleException("Incorrect Chorusling refmap entry: ${development}")
-            }
-        }
-        ['8247001', '8444425'].each { version ->
-            File targetJar = (configurations.productionMixinAudit.files +
-                    configurations.productionChoruslingLegacyAudit.files).find {
-                it.name.contains("legendary-monsters-944035-${version}")
-            }
-            if (targetJar == null) {
-                throw new GradleException("Missing Chorusling audit dependency ${version}")
-            }
-            def targetNode = new org.objectweb.asm.tree.ClassNode()
-            new org.objectweb.asm.ClassReader(readEntry(targetJar,
-                    'net/miauczel/legendary_monsters/entity/ai/ChoruslingAttackGoal.class')).accept(targetNode, 0)
-            def attack = targetNode.methods.find {
-                it.name == 'performAttack' && it.desc == '(Lnet/minecraft/world/entity/LivingEntity;)V'
-            }
-            if (attack == null) {
-                throw new GradleException("Missing Chorusling performAttack in ${targetJar.name}")
-            }
-            def calls = attack.instructions.toArray().findAll {
-                it instanceof org.objectweb.asm.tree.MethodInsnNode
-            }
-            ['m_21254_': '()Z',
-             'm_7292_': '(Lnet/minecraft/world/effect/MobEffectInstance;)Z'].each { name, descriptor ->
-                if (calls.count {
-                    it.owner == 'net/minecraft/world/entity/LivingEntity' &&
-                            it.name == name && it.desc == descriptor
-                } != 1) {
-                    throw new GradleException("Unexpected Chorusling infection call ${name} in ${targetJar.name}")
-                }
-            }
-            if (calls.count {
-                it.owner == 'net/minecraft/world/entity/player/Player' &&
-                        it.name == 'm_21254_' && it.desc == '()Z'
-            } != 2) {
-                throw new GradleException("Unexpected Chorusling shield calls in ${targetJar.name}")
-            }
-        }
-
-        def enigmaticMixins = [
-                'compat/enigmaticlegacy/CursedScrollConfigMixin',
-                'compat/enigmaticlegacy/CursedScrollMiningMixin',
-                'compat/enigmaticdelicacy/InfinimealCompatMixin'
-        ]
-        enigmaticMixins.each { mixin ->
-            String entry = "com/carrot123/until_eternity/mixin/${mixin}.class"
-            byte[] regular = readEntry(regularJar, entry)
-            byte[] bundled = readEntry(bundledJar, entry)
-            if (!java.util.Arrays.equals(regular, bundled)) {
-                throw new GradleException("Production jars disagree for ${entry}")
-            }
-            if (!config.contains(mixin.replace('/', '.'))) {
-                throw new GradleException("Mixin config is missing ${mixin}")
-            }
-        }
-
-        File enigmaticLegacyJar = configurations.productionMixinAudit.files.find {
-            it.name.toLowerCase(java.util.Locale.ROOT).contains('enigmatic')
-        }
-        if (enigmaticLegacyJar == null) {
-            throw new GradleException('Production audit cannot resolve Enigmatic Legacy 2.30.1')
-        }
-        def assertClassMethod = { String classEntry, String methodName, String descriptor ->
-            String constants = new String(readEntry(enigmaticLegacyJar, classEntry),
-                    java.nio.charset.StandardCharsets.ISO_8859_1)
-            if (!constants.contains(methodName) || !constants.contains(descriptor)) {
-                throw new GradleException(
-                        "${enigmaticLegacyJar.name}:${classEntry} lacks ${methodName}${descriptor}")
-            }
-        }
-        assertClassMethod(
-                'com/aizistral/enigmaticlegacy/items/Infinimeal.class',
-                'applyVanillaBonemeal',
-                '(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Ljava/util/Optional;Ljava/util/Optional;)Z')
-        assertClassMethod(
-                'com/aizistral/enigmaticlegacy/handlers/EnigmaticEventHandler.class',
-                'miningStuff',
-                '(Lnet/minecraftforge/event/entity/player/PlayerEvent$BreakSpeed;)V')
-        assertClassMethod(
-                'com/aizistral/enigmaticlegacy/items/CursedScroll.class',
-                'onConfig',
-                '(Lcom/aizistral/omniconfig/wrappers/OmniconfigWrapper;)V')
-        mixins.take(4).each { mixin ->
-            String dotted = mixin.replace('/', '.')
-            if (!config.contains(dotted)) {
-                throw new GradleException("Mixin config is missing ${dotted}")
-            }
-            String constants = new String(readEntry(regularJar,
-                    "com/carrot123/until_eternity/mixin/${mixin}.class"),
-                    java.nio.charset.StandardCharsets.ISO_8859_1)
-            if (!constants.contains('hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z')) {
-                throw new GradleException("${mixin} lacks its development hurt selector")
-            }
-        }
-        if (!refmap.contains('com/carrot123/until_eternity/mixin/AbsoluteWeaponPlayerAttackMixin')) {
-            throw new GradleException('Refmap lacks the Player.attack hurt invocation mapping')
-        }
-        if (!config.contains(
-                'client.eeeabsmobs.ItemNetherworldKatanaMixin')) {
-            throw new GradleException(
-                    'Mixin config lacks the EEEAB item renderer replacement')
-        }
-        if (!config.contains('compat.revelationfix.LivingEntityOdamaneTargetingMixin') ||
-                config.contains('compat.revelationfix.LivingEntityHaloAttackMixin') ||
-                config.contains('compat.revelationfix.ATAHelper2HaloAttackMixin')) {
-            throw new GradleException('Halo targeting mixin config is not isolated')
-        }
-        if (!config.contains('compat.revelationfix.BlessingScrollDamageCapMixin') ||
-                !config.contains('compat.revelationfix.BlessingScrollTooltipCapMixin')) {
-            throw new GradleException('Blessing Scroll mixins are missing from the production config')
-        }
-
-        File revelationFixJar = revelationFixCompileJar.get().asFile
-        def livingEntityMixin = new org.objectweb.asm.tree.ClassNode()
-        new org.objectweb.asm.ClassReader(readEntry(revelationFixJar,
-                'com/mega/revelationfix/mixin/LivingEntityMixin.class')).accept(livingEntityMixin, 0)
-        def canAttackHandler = livingEntityMixin.methods.findAll {
-            it.name == 'canAttack' &&
-                    it.desc == '(Lnet/minecraft/world/entity/LivingEntity;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V'
-        }
-        def odamaneCalls = canAttackHandler.size() == 1
-                ? canAttackHandler[0].instructions.toArray().findAll {
-                    it instanceof org.objectweb.asm.tree.MethodInsnNode &&
-                            it.owner == 'com/mega/revelationfix/util/entity/ATAHelper2' &&
-                            it.name == 'hasOdamane' &&
-                            it.desc == '(Lnet/minecraft/world/entity/Entity;)Z'
-                }
-                : []
-        if (odamaneCalls.size() != 1) {
-            throw new GradleException('RevelationFix canAttack handler no longer has exactly one Odamane call')
-        }
-
-        def blessingHandler = new org.objectweb.asm.tree.ClassNode()
-        new org.objectweb.asm.ClassReader(readEntry(revelationFixJar,
-                'com/mega/revelationfix/common/item/curios/enigmtic_legacy/BlessingScroll$CuriosHandler.class')).accept(blessingHandler, 0)
-        def blessingHurt = blessingHandler.methods.findAll {
-            it.name == 'livingHurt' &&
-                    it.desc == '(Lnet/minecraftforge/event/entity/living/LivingHurtEvent;)V'
-        }
-        def blessingSetAmount = blessingHurt.size() == 1
-                ? blessingHurt[0].instructions.toArray().findAll {
-                    it instanceof org.objectweb.asm.tree.MethodInsnNode &&
-                            it.owner == 'net/minecraftforge/event/entity/living/LivingHurtEvent' &&
-                            it.name == 'setAmount' && it.desc == '(F)V'
-                } : []
-        if (blessingSetAmount.size() != 1) {
-            throw new GradleException('Blessing Scroll hurt handler no longer has one setAmount call')
-        }
-        def blessingItem = new org.objectweb.asm.tree.ClassNode()
-        new org.objectweb.asm.ClassReader(readEntry(revelationFixJar,
-                'com/mega/revelationfix/common/item/curios/enigmtic_legacy/BlessingScroll.class')).accept(blessingItem, 0)
-        def blessingTooltip = blessingItem.methods.findAll {
-            it.name == 'lambda$new$5' &&
-                    it.desc == '(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/Object;'
-        }
-        if (blessingTooltip.size() != 1 || !blessingTooltip[0].instructions.toArray().any {
-            it instanceof org.objectweb.asm.tree.FieldInsnNode &&
-                    it.name == 'blessingScrollDamageBoost'
-        }) {
-            throw new GradleException('Blessing Scroll dynamic damage tooltip changed')
-        }
-
-        def removedMixins = [
-                'TrueChefsKnifePlayerAttackMixin',
-                'TrueChefsKnifeLivingEntityDamageMixin',
-                'compat/eeeabsmobs/EeeabTrueChefsKnifeDamageGateMixin',
-                'compat/mowziesmobs/EntityWroughtnautTrueChefsKnifeMixin',
-                'compat/cataclysm/CataclysmTrueChefsKnifeDamageGateMixin',
-                'compat/cataclysm/ClawdianTrueChefsKnifeBlockMixin',
-                'compat/cataclysm/IgnisTrueChefsKnifeBlockMixin',
-                'compat/cataclysm/IgnitedRevenantTrueChefsKnifeBlockMixin',
-                'compat/cataclysm/KobolediatorTrueChefsKnifeBlockMixin',
-                'compat/cataclysm/RoyalDraugrTrueChefsKnifeBlockMixin',
-                'compat/cataclysm/WadjetTrueChefsKnifeBlockMixin',
-                'compat/goety/VizierTrueChefsKnifeMixin',
-                'compat/legendary_monsters/LegendaryMonstersTrueChefsKnifeMixin',
-                'compat/revelationfix/LivingEntityHaloAttackMixin',
-                'compat/revelationfix/ATAHelper2HaloAttackMixin'
-        ]
-        def regularZip = new java.util.zip.ZipFile(regularJar)
-        try {
-            removedMixins.each { mixin ->
-                String classEntry =
-                        "com/carrot123/until_eternity/mixin/${mixin}.class"
-                if (regularZip.getEntry(classEntry) != null ||
-                        config.contains(mixin.replace('/', '.'))) {
-                    throw new GradleException(
-                            "Removed absolute-damage mixin is still packaged: ${mixin}")
-                }
-            }
-            if (regularZip.getEntry(
-                    'com/carrot123/until_eternity/compat/revelationfix/HaloAttackCheckGuard.class') != null) {
-                throw new GradleException('Removed HaloAttackCheckGuard is still packaged')
-            }
-        } finally {
-            regularZip.close()
-        }
-    }
-}
-
-tasks.named('build').configure {
-    finalizedBy tasks.named('verifyProductionKnifeArtifacts')
-}
-
-// Download Goety Revelation (curse.maven doesn't support it due to 3rd-party sharing disabled)
-task downloadGoetyRevelation {
-    def libsDir = file('libs')
-    def jarFile = file('libs/GoetyRevelation-2.3.2.jar')
-    outputs.file jarFile
-    doLast {
-        libsDir.mkdirs()
-        if (!jarFile.exists()) {
-            new URL('https://edge.forgecdn.net/files/8026/980/GoetyRevelation-2.3.2.jar')
-                .withInputStream { i -> jarFile.withOutputStream { it << i } }
-        }
-    }
-}
-tasks.named('compileJava').configure { dependsOn downloadGoetyRevelation }

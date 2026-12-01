@@ -1,11 +1,6 @@
 package com.carrot123.until_eternity.tarot;
 
-import com.carrot123.until_eternity.until_eternity;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +11,9 @@ import net.minecraftforge.fml.common.Mod;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID,
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TarotSetManager {
     private static final Map<UUID, PlayerState> STATES = new HashMap<>();

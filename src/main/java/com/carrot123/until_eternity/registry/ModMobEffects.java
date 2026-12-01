@@ -1,12 +1,7 @@
 package com.carrot123.until_eternity.registry;
 
-import com.carrot123.until_eternity.effect.ManaEruptionEffect;
-import com.carrot123.until_eternity.effect.ImmortalScarEffect;
-import com.carrot123.until_eternity.effect.CookingFrenzyEffect;
-import com.carrot123.until_eternity.effect.VoidCorrosionEffect;
-import com.carrot123.until_eternity.effect.CalamityEffect;
-import com.carrot123.until_eternity.effect.KingdomComeEffect;
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
+import com.carrot123.until_eternity.effect.*;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -15,7 +10,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public final class ModMobEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
-            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, until_eternity.MODID);
+            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, UntilEternity.MODID);
 
     public static final RegistryObject<MobEffect> MANA_ERUPTION =
             MOB_EFFECTS.register("mana_eruption", ManaEruptionEffect::new);

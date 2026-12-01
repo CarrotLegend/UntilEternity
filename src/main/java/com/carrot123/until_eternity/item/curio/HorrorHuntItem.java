@@ -14,7 +14,7 @@ public final class HorrorHuntItem extends BaseModCurioItem {
     public HorrorHuntItem() {
         super(
                 new Properties().rarity(Rarity.EPIC).fireResistant(),
-                new ResourceLocation("until_eternity", "horror_hunt"),
+                ResourceLocation.fromNamespaceAndPath("until_eternity", "horror_hunt"),
                 List.of()
         );
     }

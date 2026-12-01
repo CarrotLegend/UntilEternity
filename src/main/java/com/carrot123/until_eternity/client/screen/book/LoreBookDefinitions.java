@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.client.screen.book;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.lore.LoreBookItem;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -157,8 +157,8 @@ final class LoreBookDefinitions {
             String name
     ) {
 
-        return new ResourceLocation(
-                until_eternity.MODID,
+        return ResourceLocation.fromNamespaceAndPath(
+                UntilEternity.MODID,
                 GUI_ROOT + name
         );
     }
@@ -167,8 +167,8 @@ final class LoreBookDefinitions {
             String name
     ) {
 
-        return new ResourceLocation(
-                until_eternity.MODID,
+        return ResourceLocation.fromNamespaceAndPath(
+                UntilEternity.MODID,
                 ILLUSTRATION_ROOT
                         + name
                         + ".png"

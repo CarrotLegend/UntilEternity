@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.event;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.worldgen.ImmortalDimensions;
 import com.eeeab.eeeabsmobs.sever.init.EntityInit;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.EnumSet;
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID,
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ImmortalSpawnEvents {
     public static final String ALTAR_SUMMONED_TAG =

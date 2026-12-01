@@ -16,7 +16,7 @@ public final class VenomousWhipUpgradeHelper {
     public static final int MAX_LEVEL = 5;
 
     private static final ResourceLocation WHIP_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "goety_revelation",
                     "venomous_spider_whip"
             );
@@ -96,15 +96,15 @@ public final class VenomousWhipUpgradeHelper {
 
     public static ResourceLocation getRequiredMaterial(int targetLevel) {
         return switch (targetLevel) {
-            case 1 -> new ResourceLocation(
+            case 1 -> ResourceLocation.fromNamespaceAndPath(
                     "mowziesmobs", "sol_visage");
-            case 2 -> new ResourceLocation(
+            case 2 -> ResourceLocation.fromNamespaceAndPath(
                     "minecraft", "echo_shard");
-            case 3 -> new ResourceLocation(
+            case 3 -> ResourceLocation.fromNamespaceAndPath(
                     "legendary_monsters", "chorus_crystal");
-            case 4 -> new ResourceLocation(
+            case 4 -> ResourceLocation.fromNamespaceAndPath(
                     "goety", "shrouded_blueprint");
-            case 5 -> new ResourceLocation(
+            case 5 -> ResourceLocation.fromNamespaceAndPath(
                     "goety_revelation", "broken_halo");
             default -> null;
         };

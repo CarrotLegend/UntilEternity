@@ -16,98 +16,47 @@ import shiroroku.tarotcards.Registry.ItemRegistry;
 
 @Mixin(value = TarotItem.class, remap = false)
 public abstract class TarotItemMixin {
-
-    @Inject(
-            method = "hasTarot(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)Z",
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private static void untilEternity$disableReworkedOriginalEffects(
-            Player player,
-            Item item,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (item == ItemRegistry.justice.get()
-                || item == ItemRegistry.strength.get()
-                || item == ItemRegistry.the_magician.get()
-                || item == ItemRegistry.the_star.get()) {
+    @Inject(method = "hasTarot(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/Item;)Z", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void untilEternity$disableReworkedOriginalEffects(Player player, Item tarot, CallbackInfoReturnable<Boolean> cir) {
+        if (tarot == ItemRegistry.justice.get()
+                || tarot == ItemRegistry.strength.get()
+                || tarot == ItemRegistry.the_magician.get()
+                || tarot == ItemRegistry.the_star.get()) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(
-            method = "isActivated(Lnet/minecraft/world/item/ItemStack;)Z",
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private static void untilEternity$alwaysActivate(
-            ItemStack stack,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
+    @Inject(method = "isActivated(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void untilEternity$alwaysActivate(ItemStack tarot, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
     }
 
-    @Inject(
-            method = {
-                    "use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;",
-                    "m_7203_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;"
-            },
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private void untilEternity$orientation(
-            Level level,
-            Player player,
-            InteractionHand hand,
-            CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir
-    ) {
-        ItemStack stack = player.getItemInHand(hand);
+    @Inject(method = "use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;", at = @At("HEAD"), cancellable = true, remap = true)
+    private void untilEternity$orientation(Level pLevel, Player pPlayer, InteractionHand pUsedHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+        ItemStack stack = pPlayer.getItemInHand(pUsedHand);
 
-        if (hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+        if (pUsedHand == InteractionHand.MAIN_HAND && pPlayer.isShiftKeyDown()) {
+            if (!pLevel.isClientSide) {
                 TarotCardHelper.toggle(stack);
 
-                player.getInventory().setChanged();
-                player.inventoryMenu.broadcastChanges();
+                pPlayer.getInventory().setChanged();
+                pPlayer.inventoryMenu.broadcastChanges();
 
-                if (player.containerMenu != player.inventoryMenu) {
-                    player.containerMenu.broadcastChanges();
+                if (pPlayer.containerMenu != pPlayer.inventoryMenu) {
+                    pPlayer.containerMenu.broadcastChanges();
                 }
             }
 
-            cir.setReturnValue(
-                    InteractionResultHolder.sidedSuccess(
-                            stack,
-                            level.isClientSide
-                    )
-            );
+            cir.setReturnValue(InteractionResultHolder.sidedSuccess(stack, pLevel.isClientSide));
 
             return;
         }
 
-        cir.setReturnValue(
-                InteractionResultHolder.pass(stack)
-        );
+        cir.setReturnValue(InteractionResultHolder.pass(stack));
     }
 
-    @Inject(
-            method = {
-                    "isFoil(Lnet/minecraft/world/item/ItemStack;)Z",
-                    "m_5812_(Lnet/minecraft/world/item/ItemStack;)Z"
-            },
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false
-    )
-    private void untilEternity$foil(
-            ItemStack stack,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
-        cir.setReturnValue(
-                TarotCardHelper.isTaggedTarotCard(stack)
-        );
+    @Inject(method = "isFoil(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true, remap = true)
+    private void untilEternity$foil(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(TarotCardHelper.isTaggedTarotCard(stack));
     }
 }

@@ -8,7 +8,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.network.chat.Component;
-
+@SuppressWarnings("removal")
 public final class StaffAffixRerollCategory
         implements IRecipeCategory<StaffAffixRerollJeiRecipe> {
     private final IDrawable background;

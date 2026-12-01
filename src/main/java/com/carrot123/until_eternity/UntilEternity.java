@@ -26,16 +26,13 @@ import com.carrot123.until_eternity.registry.ModPotions;
 import com.carrot123.until_eternity.worldgen.ModFeatures;
 import com.carrot123.until_eternity.worldgen.ModPoiTypes;
 import com.carrot123.until_eternity.worldgen.structure.ModStructureTypes;
-import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -44,15 +41,16 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Mod(until_eternity.MODID)
-public class until_eternity {
+@Mod(UntilEternity.MODID)
+public class UntilEternity {
     public static final String MODID = "until_eternity";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LoggerFactory.getLogger("Util Eternity");
 
-    public until_eternity(FMLJavaModLoadingContext context) {
+    public UntilEternity(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
         modEventBus.addListener(this::commonSetup);
         ModBlocks.register(modEventBus);
@@ -77,36 +75,28 @@ public class until_eternity {
         MinecraftForge.EVENT_BUS.register(new EnchantmentEventHandler());
         RevelationFixAbsoluteDamageBootstrap.registerIfLoaded();
         EnigmaticLegacyCompat.registerIfLoaded();
-        modEventBus.addListener(this::addCreative);
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        if (!FMLEnvironment.production) {
+            MinecraftForge.EVENT_BUS.addListener((LivingDamageEvent event) -> {
+                if (event.getEntity() instanceof ServerPlayer) {
+                    event.setAmount(0.0001F);
+                }
+            });
+        }
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("HELLO FROM COMMON SETUP");
         event.enqueueWork(() -> {
             ModNetworking.register();
             SandstormCrystalCurioCompat.register();
         });
-        if (Config.logDirtBlock) {
-            LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
-        }
-        LOGGER.info(Config.magicNumberIntroduction + Config.magicNumber);
-        Config.items.forEach(item -> LOGGER.info("ITEM >> {}", item.toString()));
     }
 
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {}
-
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        LOGGER.info("HELLO from server starting");
-    }
-
+    @SuppressWarnings("removal")
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            LOGGER.info("HELLO FROM CLIENT SETUP");
-            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.CHAOS_PORTAL.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DIVINE_PORTAL.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.STORM_ALTAR.get(), RenderType.translucent());

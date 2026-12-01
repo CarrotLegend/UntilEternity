@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.compat.enigmaticaddons;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -13,20 +13,20 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         value = Dist.CLIENT,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class RedemptionRecognizedRelicTooltipEvents {
 
     private static final ResourceLocation NIGHT_SCROLL =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "enigmaticaddons",
                     "night_scroll"
             );
 
     private static final ResourceLocation BERSERK_CHARM =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "enigmaticlegacy",
                     "berserk_charm"
             );

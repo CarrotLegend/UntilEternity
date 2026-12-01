@@ -1,6 +1,5 @@
 package com.carrot123.until_eternity.recipe;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +8,6 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -29,7 +27,7 @@ public final class StormAltarRecipeSerializer implements RecipeSerializer<StormA
         StormAltarRecipe.Input a = readInput(GsonHelper.getAsJsonObject(json, "input_a"));
         StormAltarRecipe.Input b = readInput(GsonHelper.getAsJsonObject(json, "input_b"));
         JsonObject output = GsonHelper.getAsJsonObject(json, "result");
-        ResourceLocation itemId = new ResourceLocation(GsonHelper.getAsString(output, "item"));
+        ResourceLocation itemId = ResourceLocation.parse(GsonHelper.getAsString(output, "item"));
         if (!ForgeRegistries.ITEMS.containsKey(itemId)) throw new JsonParseException("Unknown storm altar result: " + itemId);
         int count = GsonHelper.getAsInt(output, "count", 1);
         if (count < 1) throw new JsonParseException("Storm altar output count must be positive");
@@ -39,7 +37,7 @@ public final class StormAltarRecipeSerializer implements RecipeSerializer<StormA
             ListTag overrides = new ListTag();
             for (var element : GsonHelper.getAsJsonArray(output, "attribute_overrides")) {
                 JsonObject modifier = element.getAsJsonObject();
-                ResourceLocation attribute = new ResourceLocation(GsonHelper.getAsString(modifier, "attribute"));
+                ResourceLocation attribute = ResourceLocation.parse(GsonHelper.getAsString(modifier, "attribute"));
                 if (!ForgeRegistries.ATTRIBUTES.containsKey(attribute)) throw new JsonParseException("Unknown attribute: " + attribute);
                 String operation = GsonHelper.getAsString(modifier, "operation");
                 if (!operation.equals("multiply_base") && !operation.equals("multiply_total") && !operation.equals("addition"))

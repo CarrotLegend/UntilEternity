@@ -2,6 +2,7 @@ package com.carrot123.until_eternity.network;
 
 import com.carrot123.until_eternity.entity.StormPriestessEntity;
 import com.carrot123.until_eternity.item.ModItems;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,7 +12,6 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.function.Supplier;
 
@@ -40,7 +40,7 @@ public record SelectStormPriestessExchangeC2SPacket(int entityId, byte selection
                 return;
             }
 
-            ResourceLocation ingredientId = new ResourceLocation("cataclysm", "essence_of_the_storm");
+            ResourceLocation ingredientId = ResourceLocation.fromNamespaceAndPath("cataclysm", "essence_of_the_storm");
             int amount = 1;
             Item ingredient = ForgeRegistries.ITEMS.getValue(ingredientId);
             if (ingredient == null || ingredient == Items.AIR || !ForgeRegistries.ITEMS.containsKey(ingredientId)

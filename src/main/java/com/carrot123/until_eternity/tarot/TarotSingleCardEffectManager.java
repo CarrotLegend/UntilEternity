@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.tarot;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(
-        modid = until_eternity.MODID,
+        modid = UntilEternity.MODID,
         bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 public final class TarotSingleCardEffectManager {
@@ -32,7 +32,7 @@ public final class TarotSingleCardEffectManager {
     private static final ResourceKey<DamageType> JUSTICE_DAMAGE =
             ResourceKey.create(
                     Registries.DAMAGE_TYPE,
-                    new ResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(
                             "tarotcards",
                             "justice"
                     )

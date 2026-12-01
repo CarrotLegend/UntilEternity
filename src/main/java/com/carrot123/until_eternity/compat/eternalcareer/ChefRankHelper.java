@@ -1,16 +1,15 @@
 package com.carrot123.until_eternity.compat.eternalcareer;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Set;
-import java.util.UUID;
-
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.UUID;
 
 public final class ChefRankHelper {
 
@@ -21,7 +20,7 @@ public final class ChefRankHelper {
             "eternal_career";
 
     public static final ResourceLocation KITCHENWARE_DAMAGE_ID =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     "eternal_career",
                     "kitchenware_damage"
             );
@@ -53,7 +52,7 @@ public final class ChefRankHelper {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation(
+        return ResourceLocation.fromNamespaceAndPath(
                 ETERNAL_CAREER_MOD_ID,
                 path
         );

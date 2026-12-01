@@ -1,12 +1,8 @@
 package com.carrot123.until_eternity.particle;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -67,7 +63,7 @@ public final class DivinePortalParticle extends TextureSheetParticle {
         return 0xF000F0;
     }
 
-    @Mod.EventBusSubscriber(modid = until_eternity.MODID,
+    @Mod.EventBusSubscriber(modid = UntilEternity.MODID,
             bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class ProviderRegistration {
         @SubscribeEvent

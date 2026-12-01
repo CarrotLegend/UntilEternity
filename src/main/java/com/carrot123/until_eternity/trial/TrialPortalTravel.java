@@ -1,7 +1,7 @@
 package com.carrot123.until_eternity.trial;
 
+import com.carrot123.until_eternity.UntilEternity;
 import com.carrot123.until_eternity.item.ModItems;
-import com.carrot123.until_eternity.until_eternity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -30,17 +30,11 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TrialPortalTravel {
     private static final String KEY = "UntilEternityTrial";
     private static final int SEARCH_RADIUS = 12;
@@ -142,7 +136,7 @@ public final class TrialPortalTravel {
     private static void failedDestination(ServerPlayer player, ServerLevel destination, Vec3 preferred, String reason) {
         RETRY_AFTER.put(player.getUUID(), player.server.overworld().getGameTime() + FAILED_RETRY_TICKS);
         player.displayClientMessage(Component.translatable("message.until_eternity.trial.no_safe_destination"), true);
-        until_eternity.LOGGER.warn("Trial portal destination search failed: player={} dimension={} preferred={} "
+        UntilEternity.LOGGER.warn("Trial portal destination search failed: player={} dimension={} preferred={} "
                         + "horizontalRadius={} verticalRange=+/-{} reason={}",
                 player.getUUID(), destination.dimension().location(), preferred,
                 SEARCH_RADIUS, SEARCH_VERTICAL, reason);

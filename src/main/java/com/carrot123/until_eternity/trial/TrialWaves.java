@@ -1,6 +1,6 @@
 package com.carrot123.until_eternity.trial;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,9 +9,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
@@ -19,9 +19,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-@Mod.EventBusSubscriber(modid = until_eternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = UntilEternity.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TrialWaves extends SimpleJsonResourceReloadListener {
-    private static final ResourceLocation ID = new ResourceLocation(until_eternity.MODID, "boss_rush");
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, "boss_rush");
     private static volatile Config current;
     private TrialWaves() { super(new Gson(), "trial_waves"); }
     public static Config current() { return current; }
@@ -33,15 +33,15 @@ public final class TrialWaves extends SimpleJsonResourceReloadListener {
     @Override protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         JsonElement raw = files.get(ID);
         if (raw == null) {
-            until_eternity.LOGGER.error("Missing trial wave definition {}. Keeping previous valid configuration.", ID);
+            UntilEternity.LOGGER.error("Missing trial wave definition {}. Keeping previous valid configuration.", ID);
             return;
         }
         try {
             current = parse(raw, id -> BuiltInRegistries.ENTITY_TYPE.getOptional(id)
                     .orElseThrow(() -> new IllegalArgumentException("unknown entity " + id)));
-            until_eternity.LOGGER.info("Loaded {} of {} trial waves", current.waves().size(), current.definedCount());
+            UntilEternity.LOGGER.info("Loaded {} of {} trial waves", current.waves().size(), current.definedCount());
         } catch (RuntimeException e) {
-            until_eternity.LOGGER.error("Invalid trial wave definition {}. Keeping previous valid configuration.", ID, e);
+            UntilEternity.LOGGER.error("Invalid trial wave definition {}. Keeping previous valid configuration.", ID, e);
         }
     }
 

@@ -16,7 +16,7 @@ import java.util.UUID;
 
 final class TrialApollyonOwnership extends SavedData {
     private static final String NAME = "until_eternity_trial_apollyon";
-    private static final ResourceLocation APOSTLE_ID = new ResourceLocation("goety", "apostle");
+    private static final ResourceLocation APOSTLE_ID = ResourceLocation.fromNamespaceAndPath("goety", "apostle");
     private final Map<UUID, Entry> entries = new HashMap<>();
 
     static TrialApollyonOwnership get(ServerLevel level) {

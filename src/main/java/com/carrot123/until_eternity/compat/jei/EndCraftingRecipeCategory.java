@@ -22,6 +22,7 @@ public final class EndCraftingRecipeCategory implements IRecipeCategory<EndCraft
 
     @Override public RecipeType<EndCraftingRecipe> getRecipeType() { return UntilEternityJeiPlugin.END_CRAFTING_TYPE; }
     @Override public Component getTitle() { return Component.translatable("jei.until_eternity.end_crafting"); }
+    @SuppressWarnings("removal")
     @Override public IDrawable getBackground() { return background; }
     @Override public IDrawable getIcon() { return icon; }
 

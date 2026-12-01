@@ -1,7 +1,7 @@
 
 package com.carrot123.until_eternity.recipe;
 
-import com.carrot123.until_eternity.until_eternity;
+import com.carrot123.until_eternity.UntilEternity;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -15,7 +15,7 @@ public final class ModRecipeSerializers {
             RECIPE_SERIALIZERS =
             DeferredRegister.create(
                     ForgeRegistries.RECIPE_SERIALIZERS,
-                    until_eternity.MODID
+                    UntilEternity.MODID
             );
 
     public static final RegistryObject<RecipeSerializer<StaffUpgradeRecipe>>
