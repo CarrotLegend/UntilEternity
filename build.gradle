@@ -452,7 +452,7 @@ tasks.register('verifyProductionKnifeArtifacts') {
             throw new GradleException("Mixin config is missing ${choruslingMixin}")
         }
         def choruslingMappings = new groovy.json.JsonSlurper().parseText(refmap)
-                .data.searge["com.carrot123.until_eternity.mixin.${choruslingMixin}"]
+            .data.searge["com/carrot123/until_eternity/mixin/${choruslingMixin.replace('.', '/')}".toString()]
         [
                 'Lnet/minecraft/world/entity/LivingEntity;isBlocking()Z':
                         'Lnet/minecraft/world/entity/LivingEntity;m_21254_()Z',
