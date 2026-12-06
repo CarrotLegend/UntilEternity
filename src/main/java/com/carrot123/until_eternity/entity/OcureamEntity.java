@@ -443,6 +443,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
         if (isInvulnerableNow()) {
             return true;
         }
+        damage = Math.min(damage, 60_00000.0F);
         double remaining = (double) getHealth() + healthRemainder - damage;
         hurtCooldownUntil = level().getGameTime() + HURT_COOLDOWN;
         if (remaining <= 0.0D) {

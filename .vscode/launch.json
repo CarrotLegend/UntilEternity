@@ -1,0 +1,77 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - UntilEternity-1.20.1-Forge",
+        "order": 0
+      },
+      "projectName": "UntilEternity-1.20.1-Forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003duntil_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {
+        "MOD_CLASSES": "until_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Data",
+      "presentation": {
+        "group": "Mod Development - UntilEternity-1.20.1-Forge",
+        "order": 1
+      },
+      "projectName": "UntilEternity-1.20.1-Forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\dataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003duntil_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {
+        "MOD_CLASSES": "until_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - UntilEternity-1.20.1-Forge",
+        "order": 2
+      },
+      "projectName": "UntilEternity-1.20.1-Forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@D:\\ModIMade\\UntilEternity-1.20.1-Forge\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003duntil_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {
+        "MOD_CLASSES": "until_eternity%%D:\\ModIMade\\UntilEternity-1.20.1-Forge\\bin\\main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}
