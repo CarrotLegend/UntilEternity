@@ -507,5 +507,6 @@
   "message.until_eternity.trial.failure.identity": "试炼怪物归属异常且无法恢复，试炼失败！",
   "message.until_eternity.trial.failure.monument": "试炼石碑被破坏，试炼失败！",
   "message.until_eternity.trial.failure.restore": "试炼数据恢复失败，试炼已终止！",
-  "message.until_eternity.trial.failure.unknown": "试炼发生未知异常，挑战失败！"
+  "message.until_eternity.trial.failure.unknown": "试炼发生未知异常，挑战失败！",
+  "item.until_eternity.debug_stick": "调试棒"
 }
