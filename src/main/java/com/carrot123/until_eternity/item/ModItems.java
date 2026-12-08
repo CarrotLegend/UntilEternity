@@ -142,6 +142,10 @@ public class ModItems {
         return ResourceLocation.fromNamespaceAndPath(UntilEternity.MODID, path);
     }
 
+    static {
+        DebugStickRegistry.registerInto(ITEMS);
+    }
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

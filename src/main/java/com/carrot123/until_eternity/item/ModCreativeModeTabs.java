@@ -133,6 +133,7 @@ public class ModCreativeModeTabs {
                 output.accept(ModItems.HELL_PENDANT.get());
                 output.accept(ModItems.BASIC_MAGE_CRYSTAL.get());
                 output.accept(ModItems.ADVANCED_MAGE_CRYSTAL.get());
+                DebugStickRegistry.acceptInto(output);
             }).build());
 
     public static void register(IEventBus eventBus) {

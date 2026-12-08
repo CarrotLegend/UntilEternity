@@ -1,5 +1,8 @@
 package com.carrot123.until_eternity.entity;
 
+import com.carrot123.until_eternity.combat.TrueChefsKnifeAbsoluteDamageContext;
+import com.carrot123.until_eternity.registry.ModEntities;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -58,7 +61,11 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private static final int SKYFALL_RAIN_TICK = 27;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String DEATH_ANIMATION = "death";
-    private static final int HURT_COOLDOWN = 30;
+    private static final int HURT_COOLDOWN = 40;
+    /** Chase leap: damage = target max health * 40%. */
+    private static final double LEAP_DAMAGE_RATIO = 0.1D;
+    /** Chase leap cooldown. */
+    private static final int LEAP_COOLDOWN_TICKS = 200;
     /** Each phase is a separate 10,000,000 HP pool. */
     private static final double PHASE_HEALTH = 10_000_000.0D;
     /** Phase two opens with 15 seconds of invulnerability. */
@@ -138,6 +145,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
         SLASH("attack", 30, false),
         SPIN("attack1", 28, false),
         JUMP_SLASH("attack2", 37, false),
+        MIRAGE("attack2", 37, true),
         GROUND_SLAM("attack3", 34, true),
         DASH("attack4", 42, true),
         GREAT_SPIN("attack5", 66, true),
@@ -163,10 +171,10 @@ public class OcureamEntity extends Monster implements GeoEntity {
     }
 
     private static final Attack[] PHASE_ONE_SKILLS = {
-            Attack.DASH, Attack.GROUND_SLAM, Attack.GREAT_SPIN
+            Attack.DASH, Attack.GROUND_SLAM, Attack.GREAT_SPIN, Attack.MIRAGE
     };
     private static final Attack[] PHASE_TWO_SKILLS = {
-            Attack.GROUND_SLAM, Attack.GREAT_SPIN, Attack.SKYFALL
+            Attack.GROUND_SLAM, Attack.GREAT_SPIN, Attack.SKYFALL, Attack.MIRAGE
     };
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
@@ -179,6 +187,9 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private int attackTick;
     private int recoveryTicks;
     private long hurtCooldownUntil;
+    private long leapCooldownUntil;
+    private boolean afterimage;
+    private int afterimageTicks;
     private double healthRemainder;
     private int phaseTwoShieldTicks;
     private int phaseTransitionTicks;
@@ -199,11 +210,17 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     public OcureamEntity(EntityType<? extends OcureamEntity> type, Level level) {
         super(type, level);
+        setPersistenceRequired();
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
         if (getMaxHealth() < OcureamHealthLimit.MINIMUM_CAP) {
             ((OcureamHealthLimit) health).untilEternity$enableOcureamHealthLimit();
         }
-        setHealth(getMaxHealth());
+        OcureamGuard.pushBypass();
+        try {
+            setHealth(getMaxHealth());
+        } finally {
+            OcureamGuard.popBypass();
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -267,6 +284,9 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
+        if (afterimage) {
+            return;
+        }
         super.startSeenByPlayer(player);
         if (!dying) {
             bossBar.addPlayer(player);
@@ -276,19 +296,35 @@ public class OcureamEntity extends Monster implements GeoEntity {
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
-        bossBar.removePlayer(player);
+        if (!afterimage) {
+            bossBar.removePlayer(player);
+        }
     }
 
     @Override
     public void remove(Entity.RemovalReason reason) {
+        if (!afterimage && !OcureamGuard.isBypassed()
+                && !level().isClientSide
+                && !dying
+                && (reason == Entity.RemovalReason.KILLED || reason == Entity.RemovalReason.DISCARDED)) {
+            return;
+        }
         bossBar.removeAllPlayers();
         super.remove(reason);
     }
 
     @Override
     public void tick() {
+        if (afterimage) {
+            super.tick();
+            if (!level().isClientSide) {
+                tickAfterimage();
+            }
+            return;
+        }
         super.tick();
         if (!level().isClientSide) {
+            enforceHealthIntegrity();
             if (phaseTransitionTicks > 0) {
                 spawnPhaseRing();
                 phaseTransitionTicks--;
@@ -303,6 +339,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 }
             }
             if (!dying) {
+                tryLeapChase();
                 if (ALWAYS_PLAY_ATTACK6) {
                     if (!loopingAttack6) {
                         loopingAttack6 = true;
@@ -364,7 +401,12 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+        OcureamGuard.pushBypass();
+        try {
+            super.readAdditionalSaveData(tag);
+        } finally {
+            OcureamGuard.popBypass();
+        }
         entityData.set(SECOND_PHASE, tag.getBoolean("OcureamSecondPhase"));
         cycleStep = Math.floorMod(tag.getInt("OcureamCycleStep"), 2);
         phaseTwoShieldTicks = Math.max(0, tag.getInt("OcureamPhaseTwoShieldTicks"));
@@ -374,7 +416,12 @@ public class OcureamEntity extends Monster implements GeoEntity {
             float fraction = tag.contains("Health", Tag.TAG_ANY_NUMERIC)
                     ? Math.max(0.0F, Math.min(1.0F, tag.getFloat("Health") / 40.0F)) : 1.0F;
             health.setBaseValue(PHASE_HEALTH);
-            setHealth(getMaxHealth() * fraction);
+            OcureamGuard.pushBypass();
+            try {
+                setHealth(getMaxHealth() * fraction);
+            } finally {
+                OcureamGuard.popBypass();
+            }
         }
         if (isSecondPhase()) {
             applySecondPhaseAttributes();
@@ -385,7 +432,12 @@ public class OcureamEntity extends Monster implements GeoEntity {
         if (dying) {
             entityData.set(DYING, true);
             entityData.set(SHIELDED, false);
-            setHealth(1.0F);
+            OcureamGuard.pushBypass();
+            try {
+                setHealth(1.0F);
+            } finally {
+                OcureamGuard.popBypass();
+            }
             setNoAi(true);
             triggerAnim(ATTACK_CONTROLLER, DEATH_ANIMATION);
         }
@@ -398,6 +450,9 @@ public class OcureamEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (afterimage) {
+            return false;
+        }
         if (level().isClientSide || source.is(DamageTypes.GENERIC_KILL)) {
             return super.hurt(source, amount);
         }
@@ -421,18 +476,64 @@ public class OcureamEntity extends Monster implements GeoEntity {
             if (isInvulnerableNow()) {
                 return;
             }
-            amount = Math.min(amount, 60000);
-            amount *= isSecondPhase() ? 0.1F : 0.25F;
+            float finalDamage = TrueChefsKnifeAbsoluteDamageContext.isActiveFor(this)
+                    ? OcureamDefense.mitigateTrueChefsKnife(amount, getMaxHealth())
+                    : OcureamDefense.mitigate(amount, isSecondPhase());
+            if (finalDamage > 0.0F) {
+                applyFinalDamage(source, finalDamage);
+            }
+            return;
         }
         super.actuallyHurt(source, amount);
     }
 
     @Override
     public void setHealth(float health) {
+        if (!OcureamGuard.isBypassed() && level() != null && !level().isClientSide) {
+            return;
+        }
         if (health != getHealth() || health >= getMaxHealth()) {
             healthRemainder = 0.0D;
         }
         super.setHealth(health);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!OcureamGuard.isBypassed() && level() != null && !level().isClientSide) {
+            return;
+        }
+        super.die(source);
+    }
+
+    @Override
+    public void kill() {
+        if (!OcureamGuard.isBypassed()) {
+            return;
+        }
+        super.kill();
+    }
+
+    @Override
+    public void heal(float amount) {
+        if (!OcureamGuard.isBypassed()) {
+            return;
+        }
+        super.heal(amount);
+    }
+
+    @Override
+    public void checkDespawn() {
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
     }
 
     public boolean applyFinalDamage(DamageSource source, float damage) {
@@ -444,6 +545,7 @@ public class OcureamEntity extends Monster implements GeoEntity {
             return true;
         }
         damage = Math.min(damage, 60_00000.0F);
+        damage = Math.min(damage, OcureamDefense.MAX_DAMAGE);
         double remaining = (double) getHealth() + healthRemainder - damage;
         hurtCooldownUntil = level().getGameTime() + HURT_COOLDOWN;
         if (remaining <= 0.0D) {
@@ -467,7 +569,12 @@ public class OcureamEntity extends Monster implements GeoEntity {
         entityData.set(SECOND_PHASE, true);
         applySecondPhaseAttributes();
         healthRemainder = 0.0D;
-        setHealth(getMaxHealth());
+        OcureamGuard.pushBypass();
+        try {
+            setHealth(getMaxHealth());
+        } finally {
+            OcureamGuard.popBypass();
+        }
         phaseTwoShieldTicks = PHASE_TWO_SHIELD_TICKS;
         phaseTransitionTicks = PHASE_TRANSITION_TICKS;
         clearAttack();
@@ -509,8 +616,27 @@ public class OcureamEntity extends Monster implements GeoEntity {
         // isDeadOrDying() only looks at health, and tickDeath() (which removes the entity after
         // 20 ticks) is only called while it is true. super.die() alone leaves health at 1, so the
         // corpse would stay around forever once the death clip ended.
-        setHealth(0.0F);
-        super.die(source);
+        OcureamGuard.pushBypass();
+        try {
+            setHealth(0.0F);
+            super.die(source);
+        } finally {
+            OcureamGuard.popBypass();
+        }
+    }
+
+
+    /**
+     * 调试棒的终焉收束：跳过阶段，直接进入死亡演出。
+     */
+    public void forceKill(DamageSource source) {
+        if (level().isClientSide || isRemoved()) {
+            return;
+        }
+        if (!isSecondPhase()) {
+            enterSecondPhase();
+        }
+        startDeath(source != null ? source : damageSources().genericKill());
     }
 
     private void spawnPhaseRing() {
@@ -539,6 +665,21 @@ public class OcureamEntity extends Monster implements GeoEntity {
     private void applySecondPhaseAttributes() {
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(19.0D);
         getAttribute(Attributes.ARMOR).setBaseValue(12.0D);
+    }
+
+    private void enforceHealthIntegrity() {
+        AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
+        if (health == null) {
+            return;
+        }
+        if (Math.abs(health.getBaseValue() - 1.0E7) > 1.0E-6) {
+            health.setBaseValue(1.0E7);
+        }
+        if (!health.getModifiers().isEmpty()) {
+            for (AttributeModifier modifier : new ArrayList<>(health.getModifiers())) {
+                health.removeModifier(modifier);
+            }
+        }
     }
 
     @Override
@@ -642,6 +783,11 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 }
                 if (attackTick == SKYFALL_LANDING_TICK) {
                     skyfallLanding();
+                }
+            }
+            case MIRAGE -> {
+                if (attackTick == 1) {
+                    spawnMirageAfterimages();
                 }
             }
         }
@@ -788,18 +934,181 @@ public class OcureamEntity extends Monster implements GeoEntity {
                 && getSensing().hasLineOfSight(target);
     }
 
-    private void strike(LivingEntity target) {
-        if (attack != Attack.DASH) {
-            doHurtTarget(target);
+    /**
+     * 玩家快要离开仇恨/跟随范围时，跳劈瞬移到玩家头顶并造成其最大生命 40% 的伤害。
+     * 目标丢失后会扫描附近玩家，避免玩家跑出 FOLLOW_RANGE 后永远不触发。
+     */
+    private void tryLeapChase() {
+        if (recoveryTicks > 0 || phaseTransitionTicks > 0) {
             return;
         }
-        AttributeInstance damage = getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeModifier modifier = isSecondPhase() ? SECOND_PHASE_SPECIAL_DAMAGE : FIRST_PHASE_SPECIAL_DAMAGE;
-        damage.addTransientModifier(modifier);
-        try {
-            doHurtTarget(target);
-        } finally {
-            damage.removeModifier(modifier);
+        Player player = findLeapTarget();
+        if (player == null) {
+            return;
+        }
+        if (getTarget() != player) {
+            setTarget(player);
+        }
+        double followRange = getAttributeValue(Attributes.FOLLOW_RANGE);
+        double trigger = Math.max(12.0D, followRange - 6.0D);
+        if (distanceToSqr(player) < trigger * trigger) {
+            return;
+        }
+        long now = level().getGameTime();
+        if (now < leapCooldownUntil) {
+            return;
+        }
+        if (attack != null) {
+            clearAttack();
+        }
+        leapCooldownUntil = now + LEAP_COOLDOWN_TICKS;
+        startLeapChase(player);
+    }
+
+    private Player findLeapTarget() {
+        if (getTarget() instanceof Player target && isValidLeapTarget(target)) {
+            return target;
+        }
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE) + 32.0D;
+        Player nearest = level().getNearestPlayer(this, range);
+        return nearest != null && isValidLeapTarget(nearest) ? nearest : null;
+    }
+
+    private boolean isValidLeapTarget(Player player) {
+        return player.isAlive() && !player.isCreative() && !player.isSpectator() && canAttack(player);
+    }
+
+    private void startLeapChase(Player target) {
+        attack = Attack.JUMP_SLASH;
+        attackYaw = (float) (Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90.0D);
+        attackTick = 0;
+        struckTargets.clear();
+        struckTargets.add(target.getUUID());
+        recoveryTicks = 0;
+        entityData.set(ATTACK_YAW, attackYaw);
+        entityData.set(ATTACKING, true);
+        entityData.set(DASHING, false);
+        entityData.set(SHIELDED, isShieldedNow());
+        triggerAnim(ATTACK_CONTROLLER, Attack.JUMP_SLASH.animation);
+        getNavigation().stop();
+        double lift = target.getBbHeight() + 3.0D;
+        teleportTo(target.getX(), target.getY() + lift, target.getZ());
+        setYRot(attackYaw);
+        setDeltaMovement(0.0D, 0.0D, 0.0D);
+        applyLeapDamage(target);
+    }
+
+    private void applyLeapDamage(Player target) {
+        if (level().isClientSide || !target.isAlive()) {
+            return;
+        }
+        float amount = target.getMaxHealth() * (float) LEAP_DAMAGE_RATIO;
+        DamageSource source = target.damageSources().mobAttack(this);
+        target.invulnerableTime = 0;
+        target.setAbsorptionAmount(0.0F);
+        target.hurtTime = 10;
+        float remaining = target.getHealth() - amount;
+        if (remaining <= 0.0F) {
+            target.setHealth(0.0F);
+            target.die(source);
+        } else {
+            target.setHealth(remaining);
+        }
+    }
+
+    private void setAfterimage(boolean afterimage) {
+        this.afterimage = afterimage;
+    }
+
+    /**
+     * 分身斩击：在目标玩家周围的上/下/左/右/前/后六个候选方向中随机取 4 个，
+     * 召唤 4 个不可被攻击的奥库瑞姆残影；残影立即突进并在命中后消失。
+     */
+    private void spawnMirageAfterimages() {
+        if (level().isClientSide || !(getTarget() instanceof Player player)) {
+            return;
+        }
+        Vec3[] directions = {
+                new Vec3(0.0D, 4.0D, 0.0D),
+                new Vec3(0.0D, -2.0D, 0.0D),
+                new Vec3(5.0D, 0.0D, 0.0D),
+                new Vec3(-5.0D, 0.0D, 0.0D),
+                new Vec3(0.0D, 0.0D, 5.0D),
+                new Vec3(0.0D, 0.0D, -5.0D)
+        };
+        List<Vec3> offsets = new ArrayList<>(Arrays.asList(directions));
+        Collections.shuffle(offsets, new Random(level().random.nextLong()));
+        for (int i = 0; i < 4; i++) {
+            Vec3 offset = offsets.get(i);
+            OcureamEntity afterimage = new OcureamEntity(ModEntities.OCUREAM.get(), level());
+            afterimage.setAfterimage(true);
+            afterimage.setPos(player.getX() + offset.x, player.getY() + offset.y, player.getZ() + offset.z);
+            afterimage.setTarget(player);
+            afterimage.setInvulnerable(true);
+            afterimage.setNoAi(true);
+            afterimage.setSilent(true);
+            afterimage.setNoGravity(true);
+            level().addFreshEntity(afterimage);
+            afterimage.triggerAnim(ATTACK_CONTROLLER, Attack.DASH.animation);
+        }
+    }
+
+    private void tickAfterimage() {
+        if (afterimageTicks++ > 30) {
+            discard();
+            return;
+        }
+        if (!(getTarget() instanceof Player player) || !player.isAlive()) {
+            discard();
+            return;
+        }
+        Vec3 targetCenter = player.position().add(0.0D, player.getBbHeight() * 0.5D, 0.0D);
+        Vec3 delta = targetCenter.subtract(position());
+        if (delta.lengthSqr() <= 2.25D || afterimageTicks >= 24) {
+            applyMirageDamage(player);
+            discard();
+            return;
+        }
+        Vec3 step = delta.normalize().scale(1.2D);
+        setPos(getX() + step.x, getY() + step.y, getZ() + step.z);
+        setYRot((float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0D));
+    }
+
+    private void applyMirageDamage(Player target) {
+        if (level().isClientSide || !target.isAlive()) {
+            return;
+        }
+        float amount = target.getMaxHealth() * 0.03F;
+        DamageSource source = target.damageSources().mobAttack(this);
+        target.invulnerableTime = 0;
+        target.setAbsorptionAmount(0.0F);
+        target.hurtTime = 10;
+        float remaining = target.getHealth() - amount;
+        if (remaining <= 0.0F) {
+            target.setHealth(0.0F);
+            target.die(source);
+        } else {
+            target.setHealth(remaining);
+        }
+    }
+
+    private void strike(LivingEntity target) {
+        boolean hit;
+        if (attack != Attack.DASH) {
+            hit = doHurtTarget(target);
+        } else {
+            AttributeInstance damage = getAttribute(Attributes.ATTACK_DAMAGE);
+            AttributeModifier modifier = isSecondPhase() ? SECOND_PHASE_SPECIAL_DAMAGE : FIRST_PHASE_SPECIAL_DAMAGE;
+            damage.addTransientModifier(modifier);
+            try {
+                hit = doHurtTarget(target);
+            } finally {
+                damage.removeModifier(modifier);
+            }
+        }
+        if (hit) {
+            // 攻击附带“强改血”：直接扣除目标最大生命的 7%，绕过护甲/抗性/吸收。
+            OcureamTrueDamage.apply(this, target);
         }
     }
 

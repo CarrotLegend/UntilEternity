@@ -463,5 +463,6 @@
   "whip_upgrade.until_eternity.sculk": "Sculk",
   "whip_upgrade.until_eternity.ender": "Ender",
   "whip_upgrade.until_eternity.void": "Void",
-  "whip_upgrade.until_eternity.unholy": "Unholy"
+  "whip_upgrade.until_eternity.unholy": "Unholy",
+  "item.until_eternity.debug_stick": "Debug Stick"
 }
